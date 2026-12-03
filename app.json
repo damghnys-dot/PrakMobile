@@ -34,7 +34,25 @@
         }
       ],
       "expo-secure-store",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Izinkan TRIO PlayStation mengakses lokasi Anda untuk pengantaran unit."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Izinkan TRIO PlayStation mengakses kalender untuk pengingat tanggal pengembalian."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Izinkan TRIO PlayStation mengakses galeri foto untuk mengubah foto profil member."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
