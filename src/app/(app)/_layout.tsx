@@ -27,6 +27,15 @@ export default function AppLayout() {
             headerTitleStyle: { fontWeight: "bold" },
           }}
         />
+        <Stack.Screen
+          name="pesanan"
+          options={{
+            title: "Pesanan Saya",
+            headerStyle: { backgroundColor: "#0071DC" },
+            headerTintColor: "#FFFFFF",
+            headerTitleStyle: { fontWeight: "700" },
+          }}
+        />
       </Stack>
     </RentalProvider>
   );

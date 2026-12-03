@@ -6,9 +6,13 @@ import { hitungBatasPengembalian } from "../utils/rentalDate";
 
 interface BookingResultProps {
   bookingData: BookingData | null;
+  onViewHistory?: () => void;
 }
 
-export default function BookingResult({ bookingData }: BookingResultProps) {
+export default function BookingResult({
+  bookingData,
+  onViewHistory,
+}: BookingResultProps) {
   const [status, setStatus] = useState("Menunggu Konfirmasi");
 
   const formatRupiah = (angka: number) => {
@@ -157,6 +161,16 @@ export default function BookingResult({ bookingData }: BookingResultProps) {
               ✓ Booking Telah Dikonfirmasi
             </Text>
           </View>
+        )}
+
+        {onViewHistory && (
+          <TouchableOpacity
+            style={styles.historyButton}
+            onPress={onViewHistory}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.historyButtonText}>Lihat Riwayat Pesanan</Text>
+          </TouchableOpacity>
         )}
       </View>
     </View>
@@ -403,5 +417,22 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "700",
+  },
+
+  historyButton: {
+    marginTop: 10,
+    backgroundColor: "#EFF6FF",
+    borderWidth: 1,
+    borderColor: "#BFDBFE",
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  historyButtonText: {
+    color: "#003087",
+    fontSize: 14,
+    fontWeight: "800",
   },
 });

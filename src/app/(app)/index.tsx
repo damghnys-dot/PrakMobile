@@ -1,12 +1,11 @@
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ComponentRef, useCallback, useEffect, useRef, useState } from "react";
+import { ComponentRef, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
   Modal,
   Pressable,
-  RefreshControl,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -17,7 +16,6 @@ import {
   View,
 } from "react-native";
 
-import { Booking } from "../../types/booking";
 import { PaketRental, PengalamanItem, SkillItem } from "../../types/rental";
 
 import {
@@ -37,21 +35,10 @@ import { BerandaRental } from "../../features/rental/BerandaRental";
 import BookingForm, { BookingData } from "../../components/BookingForm";
 
 import BookingResult from "../../components/BookingResult";
-import MyBookingsSection from "../../components/MyBookingsSection";
 import { useAuth } from "../../context/AuthContext";
 import { useRental } from "../../context/RentalContext";
 import { supabase } from "../../lib/supabase";
-import {
-  completeBookingById,
-  createBooking,
-  deleteBookingById,
-  fetchUserBookings,
-  parseDurasiHari,
-} from "../../services/bookingService";
-import {
-  addBookingReminderToCalendar,
-  CalendarReminderResult,
-} from "../../services/calendarService";
+import { createBooking, parseDurasiHari } from "../../services/bookingService";
 
 export default function Index() {
   const router = useRouter();
@@ -130,158 +117,18 @@ export default function Index() {
   };
 
   const [bookingData, setBookingData] = useState<BookingData | null>(null);
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loadingBookings, setLoadingBookings] = useState<boolean>(true);
-  const [refreshingBookings, setRefreshingBookings] = useState<boolean>(false);
-  const [bookingsError, setBookingsError] = useState<string | null>(null);
-  const [bookingActionError, setBookingActionError] = useState<string | null>(
-    null,
-  );
   const [savingBooking, setSavingBooking] = useState<boolean>(false);
   const [saveBookingError, setSaveBookingError] = useState<string | null>(null);
   const [saveBookingMessage, setSaveBookingMessage] = useState<string | null>(
     null,
   );
-  const [calendarLoadingId, setCalendarLoadingId] = useState<string | null>(
-    null,
-  );
-  const [calendarFeedback, setCalendarFeedback] =
-    useState<CalendarReminderResult | null>(null);
-
-  const handleAddCalendarReminder = async (booking: Booking) => {
-    if (calendarLoadingId !== null) return;
-    setCalendarLoadingId(booking.id);
-    setCalendarFeedback(null);
-    try {
-      const result = await addBookingReminderToCalendar({
-        paket_nama: booking.paket_nama,
-        durasi_hari: booking.durasi_hari,
-        created_at: booking.created_at,
-        total_harga: booking.total_harga,
-      });
-      setCalendarFeedback(result);
-    } catch (err: unknown) {
-      setCalendarFeedback({
-        success: false,
-        message:
-          err instanceof Error
-            ? err.message
-            : "Gagal menambahkan pengingat ke kalender.",
-      });
-    } finally {
-      setCalendarLoadingId(null);
-    }
-  };
-
-  const loadBookings = useCallback(async (isPullRefresh = false) => {
-    if (isPullRefresh) {
-      setRefreshingBookings(true);
-    } else {
-      setLoadingBookings(true);
-    }
-    setBookingsError(null);
-    setBookingActionError(null);
-
-    try {
-      const data = await fetchUserBookings();
-      setBookings(data);
-    } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Gagal memuat daftar pesanan dari server.";
-      setBookingsError(msg);
-    } finally {
-      setLoadingBookings(false);
-      setRefreshingBookings(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    let isActive = true;
-
-    const syncBookings = async () => {
-      if (!user?.id) {
-        await Promise.resolve();
-        if (isActive) {
-          setBookings([]);
-          setLoadingBookings(false);
-        }
-        return;
-      }
-
-      try {
-        const data = await fetchUserBookings();
-        if (isActive) {
-          setBookings(data);
-          setBookingsError(null);
-        }
-      } catch (err: unknown) {
-        if (isActive) {
-          const msg =
-            err instanceof Error
-              ? err.message
-              : "Gagal memuat daftar pesanan dari server.";
-          setBookingsError(msg);
-        }
-      } finally {
-        if (isActive) {
-          setLoadingBookings(false);
-        }
-      }
-    };
-
-    void syncBookings();
-
-    return () => {
-      isActive = false;
-    };
-  }, [user?.id]);
-
-  const handleCompleteBooking = async (bookingId: string) => {
-    const previousBookings = bookings;
-    setBookingActionError(null);
-    setBookings((current) =>
-      current.map((item) =>
-        item.id === bookingId ? { ...item, status: "selesai" } : item,
-      ),
-    );
-
-    try {
-      await completeBookingById(bookingId);
-    } catch (err: unknown) {
-      setBookings(previousBookings);
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Gagal memperbarui status pesanan. Data telah dikembalikan.";
-      setBookingActionError(msg);
-    }
-  };
-
-  const handleCancelBooking = async (bookingId: string) => {
-    const previousBookings = bookings;
-    setBookingActionError(null);
-    setBookings((current) => current.filter((item) => item.id !== bookingId));
-
-    try {
-      await deleteBookingById(bookingId);
-    } catch (err: unknown) {
-      setBookings(previousBookings);
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Gagal membatalkan pesanan. Data telah dikembalikan.";
-      setBookingActionError(msg);
-    }
-  };
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const [bookingY, setBookingY] = useState(0);
   const [paketY, setPaketY] = useState(0);
 
-  const menuItems = ["Beranda", "Tentang", "Paket", "Katalog"];
+  const menuItems = ["Beranda", "Tentang", "Paket", "Katalog", "Pesanan Saya"];
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -363,6 +210,8 @@ export default function Index() {
       });
     } else if (item === "Katalog") {
       router.push("/katalog");
+    } else if (item === "Pesanan Saya") {
+      router.push("/(app)/pesanan");
     }
   };
 
@@ -393,13 +242,12 @@ export default function Index() {
 
     setSavingBooking(true);
     try {
-      const created = await createBooking({
+      await createBooking({
         userId: user.id,
         paketNama: data.paket.namaPaket,
         durasiHari: data.durasiHari ?? parseDurasiHari(data.paket.durasi),
         totalHarga: data.totalHarga ?? data.paket.harga,
       });
-      setBookings((current) => [created, ...current]);
       setSaveBookingMessage("Pesanan berhasil disimpan ke database cloud.");
     } catch (err: unknown) {
       const msg =
@@ -675,14 +523,6 @@ export default function Index() {
       <ScrollView
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshingBookings}
-            onRefresh={() => loadBookings(true)}
-            colors={["#003087"]}
-            tintColor="#003087"
-          />
-        }
         contentContainerStyle={{
           backgroundColor: "#F4F6F9",
           flexGrow: 1,
@@ -712,31 +552,27 @@ export default function Index() {
                 setBookingY(event.nativeEvent.layout.y);
               }}
             >
-              <TouchableOpacity
-                onPress={() => router.push("/katalog")}
-                style={{
-                  backgroundColor: "#002F6C",
-                  paddingVertical: 14,
-                  paddingHorizontal: 20,
-                  borderRadius: 10,
-                  marginTop: 28,
-                  marginBottom: 20,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  shadowColor: "#002F6C",
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.15,
-                  shadowRadius: 4,
-                  elevation: 2,
-                }}
-                activeOpacity={0.85}
-              >
-                <Text
-                  style={{ color: "#FFFFFF", fontWeight: "bold", fontSize: 15 }}
+              <View style={memberStyles.quickActionsRow}>
+                <TouchableOpacity
+                  onPress={() => router.push("/katalog")}
+                  style={memberStyles.quickActionPrimary}
+                  activeOpacity={0.85}
                 >
-                  Lihat Katalog Game PS
-                </Text>
-              </TouchableOpacity>
+                  <Text style={memberStyles.quickActionPrimaryText}>
+                    Lihat Katalog Game PS
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => router.push("/(app)/pesanan")}
+                  style={memberStyles.quickActionSecondary}
+                  activeOpacity={0.85}
+                >
+                  <Text style={memberStyles.quickActionSecondaryText}>
+                    Pesanan Saya
+                  </Text>
+                </TouchableOpacity>
+              </View>
 
               <BookingForm
                 daftarPaket={DAFTAR_PAKET}
@@ -768,19 +604,9 @@ export default function Index() {
                 </View>
               )}
 
-              <BookingResult bookingData={bookingData} />
-
-              <MyBookingsSection
-                bookings={bookings}
-                loading={loadingBookings}
-                error={bookingsError}
-                actionError={bookingActionError}
-                calendarFeedback={calendarFeedback}
-                calendarLoadingId={calendarLoadingId}
-                onRefresh={() => loadBookings(false)}
-                onAddCalendarReminder={handleAddCalendarReminder}
-                onCompleteBooking={handleCompleteBooking}
-                onCancelBooking={handleCancelBooking}
+              <BookingResult
+                bookingData={bookingData}
+                onViewHistory={() => router.push("/(app)/pesanan")}
               />
             </View>
           </>
@@ -1106,5 +932,51 @@ const memberStyles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
     color: "#B91C1C",
+  },
+  quickActionsRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 28,
+    marginBottom: 20,
+  },
+  quickActionPrimary: {
+    flex: 1,
+    backgroundColor: "#002F6C",
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#002F6C",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  quickActionPrimaryText: {
+    color: "#FFFFFF",
+    fontWeight: "bold",
+    fontSize: 14,
+    textAlign: "center",
+  },
+  quickActionSecondary: {
+    flex: 1,
+    backgroundColor: "#0071DC",
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#0071DC",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  quickActionSecondaryText: {
+    color: "#FFFFFF",
+    fontWeight: "bold",
+    fontSize: 14,
+    textAlign: "center",
   },
 });
