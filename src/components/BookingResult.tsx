@@ -25,9 +25,6 @@ export default function BookingResult({ bookingData }: BookingResultProps) {
       hitungBatasPengembalian(bookingData.tanggal, bookingData.paket.durasi)
     : null;
 
-  // ==========================================
-  // JIKA BELUM ADA BOOKING
-  // ==========================================
   if (!bookingData) {
     return (
       <View style={styles.container}>
@@ -53,7 +50,6 @@ export default function BookingResult({ bookingData }: BookingResultProps) {
       <Text style={styles.sectionTitle}>Booking Result</Text>
 
       <View style={styles.resultCard}>
-        {/* SUCCESS HEADER */}
         <View style={styles.successContainer}>
           <View style={styles.successIconContainer}>
             <Text style={styles.successIcon}>✓</Text>
@@ -70,7 +66,6 @@ export default function BookingResult({ bookingData }: BookingResultProps) {
 
         <View style={styles.divider} />
 
-        {/* DETAIL BOOKING */}
         <Text style={styles.detailTitle}>Detail Pemesanan</Text>
 
         <View style={styles.detailRow}>
@@ -95,7 +90,11 @@ export default function BookingResult({ bookingData }: BookingResultProps) {
 
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Durasi</Text>
-          <Text style={styles.detailValue}>{bookingData.paket.durasi}</Text>
+          <Text style={styles.detailValue}>
+            {bookingData.durasiHari
+              ? `${bookingData.durasiHari} Hari`
+              : bookingData.paket.durasi}
+          </Text>
         </View>
 
         <View style={styles.detailRow}>
@@ -121,15 +120,13 @@ export default function BookingResult({ bookingData }: BookingResultProps) {
 
         <View style={styles.divider} />
 
-        {/* TOTAL */}
         <View style={styles.totalRow}>
           <Text style={styles.totalLabel}>Total Pembayaran</Text>
           <Text style={styles.totalPrice}>
-            {formatRupiah(bookingData.paket.harga)}
+            {formatRupiah(bookingData.totalHarga ?? bookingData.paket.harga)}
           </Text>
         </View>
 
-        {/* STATUS */}
         <View
           style={[
             styles.statusContainer,
@@ -146,7 +143,6 @@ export default function BookingResult({ bookingData }: BookingResultProps) {
           </Text>
         </View>
 
-        {/* BUTTON */}
         {status === "Menunggu Konfirmasi" ? (
           <TouchableOpacity
             style={styles.confirmButton}

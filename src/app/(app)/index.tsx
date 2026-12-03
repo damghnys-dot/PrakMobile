@@ -396,8 +396,8 @@ export default function Index() {
       const created = await createBooking({
         userId: user.id,
         paketNama: data.paket.namaPaket,
-        durasiHari: parseDurasiHari(data.paket.durasi),
-        totalHarga: data.paket.harga,
+        durasiHari: data.durasiHari ?? parseDurasiHari(data.paket.durasi),
+        totalHarga: data.totalHarga ?? data.paket.harga,
       });
       setBookings((current) => [created, ...current]);
       setSaveBookingMessage("Pesanan berhasil disimpan ke database cloud.");

@@ -1,12 +1,7 @@
-import DateTimePicker, {
-  DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Modal,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -20,17 +15,17 @@ import {
   CalendarReminderResult,
 } from "../services/calendarService";
 import { PaketRental } from "../types/rental";
-import {
-  formatTanggalIndonesia,
-  hitungBatasPengembalian,
-  parseIndonesianDate,
-} from "../utils/rentalDate";
+import { formatTanggalIndonesia } from "../utils/rentalDate";
+import DateRangeCalendarModal, {
+  addDays,
+  calculateDurationDays,
+  formatShortDateWithYear,
+  startOfDay,
+} from "./DateRangeCalendarModal";
 
-const formatIsoDate = (date: Date): string => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+const getDailyRate = (paket: PaketRental): number => {
+  const paketDays = parseDurasiHari(paket.durasi);
+  return paketDays > 1 ? Math.round(paket.harga / paketDays) : paket.harga;
 };
 
 export type { PaketRental };
@@ -42,6 +37,8 @@ export type BookingData = {
   tanggal: string;
   catatan: string;
   batasPengembalian?: string;
+  durasiHari?: number;
+  totalHarga?: number;
 };
 
 interface BookingFormProps {
@@ -59,11 +56,13 @@ export default function BookingForm({
 }: BookingFormProps) {
   const [nama, setNama] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
-  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
-  const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
-  const [webDateText, setWebDateText] = useState<string>(() =>
-    formatIsoDate(new Date()),
+  const [startDate, setStartDate] = useState<Date>(() =>
+    startOfDay(new Date()),
   );
+  const [endDate, setEndDate] = useState<Date>(() =>
+    addDays(startOfDay(new Date()), 1),
+  );
+  const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
   const [calendarSaving, setCalendarSaving] = useState<boolean>(false);
   const [calendarResult, setCalendarResult] =
     useState<CalendarReminderResult | null>(null);
@@ -113,52 +112,17 @@ export default function BookingForm({
     setLocationError(null);
   };
 
-  const formattedTanggal = formatTanggalIndonesia(selectedDate);
-  const estimasiPengembalian = paketTerpilih
-    ? hitungBatasPengembalian(selectedDate, paketTerpilih.durasi)
-    : null;
+  const durasiHari = calculateDurationDays(startDate, endDate);
+  const formattedStartDate = formatTanggalIndonesia(startDate);
+  const formattedEndDate = formatTanggalIndonesia(endDate);
+  const tarifPerHari = paketTerpilih ? getDailyRate(paketTerpilih) : 0;
+  const estimasiTotalHarga = paketTerpilih ? tarifPerHari * durasiHari : 0;
 
-  const handleOpenDatePicker = () => {
-    setWebDateText(formatIsoDate(selectedDate));
-    setShowDatePicker(true);
-  };
-
-  const handleDateChange = (event: DateTimePickerEvent, date?: Date) => {
-    if (Platform.OS === "android") {
-      setShowDatePicker(false);
-      if (event.type === "set" && date) {
-        setSelectedDate(date);
-        setCalendarResult(null);
-      }
-      return;
-    }
-
-    if (date) {
-      setSelectedDate(date);
-      setCalendarResult(null);
-    }
-  };
-
-  const handleWebDateChange = (text: string) => {
-    setWebDateText(text);
-    const parsed = parseIndonesianDate(text);
-    if (parsed) {
-      setSelectedDate(parsed);
-      setCalendarResult(null);
-    }
-  };
-
-  const handleAdjustWebDate = (deltaDays: number) => {
-    const next = new Date(selectedDate.getTime());
-    next.setDate(next.getDate() + deltaDays);
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-    if (next < todayStart) {
-      return;
-    }
-    setSelectedDate(next);
-    setWebDateText(formatIsoDate(next));
+  const handleApplyDateRange = (nextStart: Date, nextEnd: Date) => {
+    setStartDate(startOfDay(nextStart));
+    setEndDate(startOfDay(nextEnd));
     setCalendarResult(null);
+    setShowDatePicker(false);
   };
 
   const handleSaveCalendarReminder = async () => {
@@ -177,9 +141,9 @@ export default function BookingForm({
     try {
       const result = await addBookingReminderToCalendar({
         paket_nama: paketTerpilih.namaPaket,
-        durasi_hari: parseDurasiHari(paketTerpilih.durasi),
-        created_at: selectedDate.toISOString(),
-        total_harga: paketTerpilih.harga,
+        durasi_hari: durasiHari,
+        created_at: startDate.toISOString(),
+        total_harga: estimasiTotalHarga,
       });
       setCalendarResult(result);
     } catch (err: unknown) {
@@ -232,16 +196,15 @@ export default function BookingForm({
       return;
     }
 
-    const batasPengembalian =
-      hitungBatasPengembalian(selectedDate, paketTerpilih.durasi) ?? undefined;
-
     const bookingData: BookingData = {
       nama,
       whatsapp,
       paket: paketTerpilih,
-      tanggal: formattedTanggal,
+      tanggal: formattedStartDate,
       catatan,
-      batasPengembalian,
+      batasPengembalian: formattedEndDate,
+      durasiHari,
+      totalHarga: estimasiTotalHarga,
     };
 
     onBookingSuccess(bookingData);
@@ -383,118 +346,59 @@ export default function BookingForm({
         )}
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Tanggal Sewa</Text>
+          <Text style={styles.label}>Jadwal Sewa</Text>
 
           <Pressable
-            style={styles.datePickerButton}
-            onPress={handleOpenDatePicker}
+            style={styles.scheduleCard}
+            onPress={() => setShowDatePicker(true)}
           >
-            <Text style={styles.datePickerValue}>{formattedTanggal}</Text>
-            <Text style={styles.datePickerAction}>Pilih Tanggal</Text>
+            <View style={styles.scheduleSide}>
+              <Text style={styles.scheduleSideLabel}>Mulai Sewa</Text>
+              <Text style={styles.scheduleSideDate} numberOfLines={1}>
+                {formatShortDateWithYear(startDate)}
+              </Text>
+            </View>
+
+            <View style={styles.scheduleDurationBadge}>
+              <Text style={styles.scheduleDurationText}>
+                {durasiHari} hari
+              </Text>
+            </View>
+
+            <View style={styles.scheduleSideRight}>
+              <Text style={styles.scheduleSideLabel}>Tanggal Kembali</Text>
+              <Text style={styles.scheduleSideDate} numberOfLines={1}>
+                {formatShortDateWithYear(endDate)}
+              </Text>
+            </View>
           </Pressable>
 
-          {showDatePicker && Platform.OS === "android" && (
-            <DateTimePicker
-              value={selectedDate}
-              mode="date"
-              display="default"
-              minimumDate={new Date()}
-              onChange={handleDateChange}
-            />
-          )}
+          <DateRangeCalendarModal
+            visible={showDatePicker}
+            initialStartDate={startDate}
+            initialEndDate={endDate}
+            onClose={() => setShowDatePicker(false)}
+            onApply={handleApplyDateRange}
+          />
 
-          {Platform.OS === "ios" && (
-            <Modal
-              visible={showDatePicker}
-              transparent
-              animationType="fade"
-              onRequestClose={() => setShowDatePicker(false)}
-            >
-              <Pressable
-                style={styles.dateModalBackdrop}
-                onPress={() => setShowDatePicker(false)}
-              >
-                <Pressable
-                  style={styles.dateModalCard}
-                  onPress={(event) => event.stopPropagation()}
-                >
-                  <Text style={styles.dateModalTitle}>Pilih Tanggal Sewa</Text>
-                  <DateTimePicker
-                    value={selectedDate}
-                    mode="date"
-                    display="spinner"
-                    minimumDate={new Date()}
-                    onChange={handleDateChange}
-                  />
-                  <TouchableOpacity
-                    style={styles.dateModalDoneButton}
-                    onPress={() => setShowDatePicker(false)}
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.dateModalDoneText}>Selesai</Text>
-                  </TouchableOpacity>
-                </Pressable>
-              </Pressable>
-            </Modal>
-          )}
-
-          {showDatePicker && Platform.OS === "web" && (
-            <View style={styles.webDatePanel}>
-              <Text style={styles.webDateHint}>
-                Pilih tanggal sewa (format YYYY-MM-DD):
+          <View style={styles.priceEstimateCard}>
+            <View style={styles.priceEstimateHeader}>
+              <Text style={styles.priceEstimateLabel}>
+                Estimasi Total Harga
               </Text>
-              <TextInput
-                style={styles.input}
-                value={webDateText}
-                onChangeText={handleWebDateChange}
-                placeholder="2026-12-03"
-                placeholderTextColor="#94A3B8"
-              />
-              <View style={styles.webDateControls}>
-                <TouchableOpacity
-                  style={styles.webDateStepBtn}
-                  onPress={() => handleAdjustWebDate(-1)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.webDateStepText}>-1 Hari</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.webDateStepBtn}
-                  onPress={() => {
-                    const now = new Date();
-                    setSelectedDate(now);
-                    setWebDateText(formatIsoDate(now));
-                    setCalendarResult(null);
-                  }}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.webDateStepText}>Hari Ini</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.webDateStepBtn}
-                  onPress={() => handleAdjustWebDate(1)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.webDateStepText}>+1 Hari</Text>
-                </TouchableOpacity>
-              </View>
-              <TouchableOpacity
-                style={styles.dateModalDoneButton}
-                onPress={() => setShowDatePicker(false)}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.dateModalDoneText}>Selesai</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {estimasiPengembalian && (
-            <View style={styles.estimateContainer}>
-              <Text style={styles.estimateText}>
-                Estimasi Pengembalian: {estimasiPengembalian}
+              <Text style={styles.priceEstimateValue}>
+                {paketTerpilih
+                  ? formatRupiah(estimasiTotalHarga)
+                  : "Pilih paket dahulu"}
               </Text>
             </View>
-          )}
+            {paketTerpilih && (
+              <Text style={styles.priceEstimateBreakdown}>
+                {durasiHari} hari x {formatRupiah(tarifPerHari)} / hari (
+                {paketTerpilih.namaPaket})
+              </Text>
+            )}
+          </View>
 
           <TouchableOpacity
             style={[
@@ -974,106 +878,88 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
-  datePickerButton: {
+  scheduleCard: {
     backgroundColor: "#F8FAFC",
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: "#CBD5E1",
-    borderRadius: 8,
-    paddingHorizontal: 14,
+    borderRadius: 12,
+    paddingHorizontal: 12,
     paddingVertical: 12,
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
   },
 
-  datePickerValue: {
-    fontSize: 14,
-    fontWeight: "700",
+  scheduleSide: {
+    flex: 1,
+  },
+
+  scheduleSideRight: {
+    flex: 1,
+    alignItems: "flex-end",
+  },
+
+  scheduleSideLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#64748B",
+    marginBottom: 3,
+  },
+
+  scheduleSideDate: {
+    fontSize: 12,
+    fontWeight: "800",
     color: "#0F172A",
   },
 
-  datePickerAction: {
+  scheduleDurationBadge: {
+    backgroundColor: "#0071DC",
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+
+  scheduleDurationText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "800",
+  },
+
+  priceEstimateCard: {
+    marginTop: 10,
+    backgroundColor: "#EBF5FF",
+    borderWidth: 1,
+    borderColor: "#BFDBFE",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+
+  priceEstimateHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  priceEstimateLabel: {
     fontSize: 12,
     fontWeight: "700",
+    color: "#00439C",
+  },
+
+  priceEstimateValue: {
+    fontSize: 14,
+    fontWeight: "800",
     color: "#0071DC",
   },
 
-  dateModalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(15, 23, 42, 0.45)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-  },
-
-  dateModalCard: {
-    width: "100%",
-    maxWidth: 360,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 18,
-    alignItems: "center",
-  },
-
-  dateModalTitle: {
-    fontSize: 16,
-    fontWeight: "800",
-    color: "#003087",
-    marginBottom: 10,
-  },
-
-  dateModalDoneButton: {
-    marginTop: 12,
-    backgroundColor: "#0071DC",
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    width: "100%",
-    alignItems: "center",
-  },
-
-  dateModalDoneText: {
-    color: "#FFFFFF",
-    fontSize: 13,
-    fontWeight: "800",
-  },
-
-  webDatePanel: {
-    marginTop: 10,
-    backgroundColor: "#F8FAFC",
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
-    padding: 12,
-  },
-
-  webDateHint: {
-    fontSize: 12,
+  priceEstimateBreakdown: {
+    marginTop: 4,
+    fontSize: 11,
     fontWeight: "600",
-    color: "#475569",
-    marginBottom: 8,
-  },
-
-  webDateControls: {
-    flexDirection: "row",
-    gap: 8,
-    marginTop: 10,
-  },
-
-  webDateStepBtn: {
-    flex: 1,
-    backgroundColor: "#EFF6FF",
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-    borderRadius: 8,
-    paddingVertical: 8,
-    alignItems: "center",
-  },
-
-  webDateStepText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#003087",
+    color: "#334155",
   },
 
   calendarReminderButton: {
