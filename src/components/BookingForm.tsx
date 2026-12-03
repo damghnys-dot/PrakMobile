@@ -1,5 +1,7 @@
+import * as Location from "expo-location";
 import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   StyleSheet,
   Text,
   TextInput,
@@ -50,6 +52,41 @@ export default function BookingForm({
   const [showPaket, setShowPaket] = useState(false);
 
   const [error, setError] = useState("");
+  const [location, setLocation] = useState<Location.LocationObject | null>(
+    null,
+  );
+  const [locationLoading, setLocationLoading] = useState<boolean>(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+
+  const handleGetLocation = async () => {
+    setLocationError(null);
+    setLocationLoading(true);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") {
+        setLocationError(
+          "Izin akses lokasi ditolak. Aktifkan izin lokasi di pengaturan perangkat untuk mengambil koordinat GPS.",
+        );
+        return;
+      }
+
+      const currentPosition = await Location.getCurrentPositionAsync({});
+      setLocation(currentPosition);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Gagal mengambil lokasi perangkat. Pastikan GPS aktif.";
+      setLocationError(msg);
+    } finally {
+      setLocationLoading(false);
+    }
+  };
+
+  const handleClearLocation = () => {
+    setLocation(null);
+    setLocationError(null);
+  };
 
   const parsedTanggal = parseIndonesianDate(tanggal);
   const estimasiPengembalian =
@@ -225,7 +262,6 @@ export default function BookingForm({
           )}
         </View>
 
-        {/* DETAIL PAKET */}
         {paketTerpilih && (
           <View style={styles.selectedPackage}>
             <View style={styles.selectedHeader}>
@@ -256,7 +292,6 @@ export default function BookingForm({
           </View>
         )}
 
-        {/* TANGGAL */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Tanggal Sewa</Text>
 
@@ -277,7 +312,6 @@ export default function BookingForm({
           )}
         </View>
 
-        {/* CATATAN */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Catatan Tambahan</Text>
 
@@ -293,14 +327,83 @@ export default function BookingForm({
           />
         </View>
 
-        {/* ERROR */}
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>Lokasi Pengantaran PS (GPS)</Text>
+
+          <TouchableOpacity
+            style={[
+              styles.locationButton,
+              locationLoading && styles.locationButtonDisabled,
+            ]}
+            onPress={handleGetLocation}
+            disabled={locationLoading}
+            activeOpacity={0.85}
+          >
+            {locationLoading ? (
+              <View style={styles.locationLoadingRow}>
+                <ActivityIndicator size="small" color="#FFFFFF" />
+                <Text style={styles.locationButtonText}>
+                  Mengambil Lokasi...
+                </Text>
+              </View>
+            ) : (
+              <Text style={styles.locationButtonText}>
+                Ambil Lokasi Saat Ini
+              </Text>
+            )}
+          </TouchableOpacity>
+
+          {locationError && (
+            <Text style={styles.locationErrorText}>{locationError}</Text>
+          )}
+
+          {location && (
+            <View style={styles.locationCard}>
+              <View style={styles.locationCardHeader}>
+                <Text style={styles.locationCardTitle}>
+                  Koordinat Pengantaran Tersimpan
+                </Text>
+                <TouchableOpacity
+                  style={styles.clearLocationButton}
+                  onPress={handleClearLocation}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.clearLocationText}>Hapus Lokasi</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.locationMetaRow}>
+                <Text style={styles.locationMetaLabel}>Latitude</Text>
+                <Text style={styles.locationMetaValue}>
+                  {location.coords.latitude.toFixed(6)}
+                </Text>
+              </View>
+
+              <View style={styles.locationMetaRow}>
+                <Text style={styles.locationMetaLabel}>Longitude</Text>
+                <Text style={styles.locationMetaValue}>
+                  {location.coords.longitude.toFixed(6)}
+                </Text>
+              </View>
+
+              <View style={styles.locationMetaRow}>
+                <Text style={styles.locationMetaLabel}>Akurasi</Text>
+                <Text style={styles.locationMetaValue}>
+                  {location.coords.accuracy !== null
+                    ? `${Math.round(location.coords.accuracy)} meter`
+                    : "Tidak tersedia"}
+                </Text>
+              </View>
+            </View>
+          )}
+        </View>
+
         {error !== "" && (
           <View style={styles.errorContainer}>
             <Text style={styles.errorText}>{error}</Text>
           </View>
         )}
 
-        {/* SUBMIT */}
         <TouchableOpacity
           style={styles.bookingButton}
           onPress={handleBooking}
@@ -558,5 +661,96 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
     color: "#0071DC",
+  },
+
+  locationButton: {
+    backgroundColor: "#003087",
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  locationButtonDisabled: {
+    opacity: 0.7,
+  },
+
+  locationLoadingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  locationButtonText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+
+  locationErrorText: {
+    color: "#DC2626",
+    fontSize: 12,
+    fontWeight: "600",
+    marginTop: 8,
+    lineHeight: 17,
+  },
+
+  locationCard: {
+    marginTop: 10,
+    backgroundColor: "#EFF6FF",
+    borderWidth: 1,
+    borderColor: "#BFDBFE",
+    borderRadius: 10,
+    padding: 12,
+  },
+
+  locationCardHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+    gap: 8,
+  },
+
+  locationCardTitle: {
+    fontSize: 12,
+    fontWeight: "800",
+    color: "#003087",
+    flex: 1,
+  },
+
+  clearLocationButton: {
+    backgroundColor: "#FEE2E2",
+    borderWidth: 1,
+    borderColor: "#FCA5A5",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+  },
+
+  clearLocationText: {
+    color: "#B91C1C",
+    fontSize: 11,
+    fontWeight: "700",
+  },
+
+  locationMetaRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 3,
+  },
+
+  locationMetaLabel: {
+    fontSize: 12,
+    color: "#475569",
+    fontWeight: "600",
+  },
+
+  locationMetaValue: {
+    fontSize: 12,
+    color: "#0F172A",
+    fontWeight: "700",
   },
 });
