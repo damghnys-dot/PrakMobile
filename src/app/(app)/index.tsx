@@ -47,6 +47,10 @@ import {
   fetchUserBookings,
   parseDurasiHari,
 } from "../../services/bookingService";
+import {
+  addBookingReminderToCalendar,
+  CalendarReminderResult,
+} from "../../services/calendarService";
 
 export default function Index() {
   const router = useRouter();
@@ -97,6 +101,36 @@ export default function Index() {
   const [saveBookingMessage, setSaveBookingMessage] = useState<string | null>(
     null,
   );
+  const [calendarLoadingId, setCalendarLoadingId] = useState<string | null>(
+    null,
+  );
+  const [calendarFeedback, setCalendarFeedback] =
+    useState<CalendarReminderResult | null>(null);
+
+  const handleAddCalendarReminder = async (booking: Booking) => {
+    if (calendarLoadingId !== null) return;
+    setCalendarLoadingId(booking.id);
+    setCalendarFeedback(null);
+    try {
+      const result = await addBookingReminderToCalendar({
+        paket_nama: booking.paket_nama,
+        durasi_hari: booking.durasi_hari,
+        created_at: booking.created_at,
+        total_harga: booking.total_harga,
+      });
+      setCalendarFeedback(result);
+    } catch (err: unknown) {
+      setCalendarFeedback({
+        success: false,
+        message:
+          err instanceof Error
+            ? err.message
+            : "Gagal menambahkan pengingat ke kalender.",
+      });
+    } finally {
+      setCalendarLoadingId(null);
+    }
+  };
 
   const loadBookings = useCallback(async (isPullRefresh = false) => {
     if (isPullRefresh) {
@@ -123,13 +157,45 @@ export default function Index() {
   }, []);
 
   useEffect(() => {
-    if (user?.id) {
-      loadBookings(false);
-    } else {
-      setBookings([]);
-      setLoadingBookings(false);
-    }
-  }, [user?.id, loadBookings]);
+    let isActive = true;
+
+    const syncBookings = async () => {
+      if (!user?.id) {
+        await Promise.resolve();
+        if (isActive) {
+          setBookings([]);
+          setLoadingBookings(false);
+        }
+        return;
+      }
+
+      try {
+        const data = await fetchUserBookings();
+        if (isActive) {
+          setBookings(data);
+          setBookingsError(null);
+        }
+      } catch (err: unknown) {
+        if (isActive) {
+          const msg =
+            err instanceof Error
+              ? err.message
+              : "Gagal memuat daftar pesanan dari server.";
+          setBookingsError(msg);
+        }
+      } finally {
+        if (isActive) {
+          setLoadingBookings(false);
+        }
+      }
+    };
+
+    void syncBookings();
+
+    return () => {
+      isActive = false;
+    };
+  }, [user?.id]);
 
   const handleCompleteBooking = async (bookingId: string) => {
     const previousBookings = bookings;
@@ -658,7 +724,10 @@ export default function Index() {
                 loading={loadingBookings}
                 error={bookingsError}
                 actionError={bookingActionError}
+                calendarFeedback={calendarFeedback}
+                calendarLoadingId={calendarLoadingId}
                 onRefresh={() => loadBookings(false)}
+                onAddCalendarReminder={handleAddCalendarReminder}
                 onCompleteBooking={handleCompleteBooking}
                 onCancelBooking={handleCancelBooking}
               />
@@ -695,7 +764,6 @@ export default function Index() {
             <Text style={memberStyles.modalBadge}>AKUN MEMBER</Text>
             <Text style={memberStyles.modalName}>{memberName}</Text>
             <Text style={memberStyles.modalEmail}>{memberEmail}</Text>
-            {/* <Text style={memberStyles.modalEmail}>No.HP{memberPhone}</Text> */}
 
             <View style={memberStyles.modalActions}>
               <TouchableOpacity

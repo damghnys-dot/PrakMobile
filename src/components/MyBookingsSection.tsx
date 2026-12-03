@@ -13,7 +13,10 @@ interface MyBookingsSectionProps {
   loading: boolean;
   error: string | null;
   actionError: string | null;
+  calendarFeedback: { success: boolean; message: string } | null;
+  calendarLoadingId: string | null;
   onRefresh: () => void;
+  onAddCalendarReminder: (booking: Booking) => void;
   onCompleteBooking: (bookingId: string) => void;
   onCancelBooking: (bookingId: string) => void;
 }
@@ -48,7 +51,10 @@ export default function MyBookingsSection({
   loading,
   error,
   actionError,
+  calendarFeedback,
+  calendarLoadingId,
   onRefresh,
+  onAddCalendarReminder,
   onCompleteBooking,
   onCancelBooking,
 }: MyBookingsSectionProps) {
@@ -77,6 +83,37 @@ export default function MyBookingsSection({
         <View style={styles.errorBox}>
           <Text style={styles.errorTitle}>Gagal Memperbarui Pesanan</Text>
           <Text style={styles.errorText}>{actionError}</Text>
+        </View>
+      )}
+
+      {calendarFeedback && (
+        <View
+          style={
+            calendarFeedback.success
+              ? styles.calendarSuccessBox
+              : styles.errorBox
+          }
+        >
+          <Text
+            style={
+              calendarFeedback.success
+                ? styles.calendarSuccessTitle
+                : styles.errorTitle
+            }
+          >
+            {calendarFeedback.success
+              ? "Pengingat Kalender Tersimpan"
+              : "Pengingat Kalender Gagal"}
+          </Text>
+          <Text
+            style={
+              calendarFeedback.success
+                ? styles.calendarSuccessText
+                : styles.errorText
+            }
+          >
+            {calendarFeedback.message}
+          </Text>
         </View>
       )}
 
@@ -152,6 +189,32 @@ export default function MyBookingsSection({
                     </Text>
                   </View>
                 </View>
+
+                {isAktif && (
+                  <TouchableOpacity
+                    style={[
+                      styles.calendarButton,
+                      calendarLoadingId === item.id &&
+                        styles.calendarButtonDisabled,
+                    ]}
+                    onPress={() => onAddCalendarReminder(item)}
+                    disabled={calendarLoadingId !== null}
+                    activeOpacity={0.85}
+                  >
+                    {calendarLoadingId === item.id ? (
+                      <View style={styles.calendarLoadingRow}>
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                        <Text style={styles.calendarButtonText}>
+                          Menambahkan ke Kalender...
+                        </Text>
+                      </View>
+                    ) : (
+                      <Text style={styles.calendarButtonText}>
+                        Ingatkan di Kalender
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                )}
 
                 <View style={styles.actionRow}>
                   {isAktif && (
@@ -380,6 +443,47 @@ const styles = StyleSheet.create({
   actionRow: {
     flexDirection: "row",
     gap: 8,
+  },
+  calendarSuccessBox: {
+    backgroundColor: "#ECFDF5",
+    borderWidth: 1,
+    borderColor: "#A7F3D0",
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 12,
+  },
+  calendarSuccessTitle: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: "#065F46",
+    marginBottom: 4,
+  },
+  calendarSuccessText: {
+    fontSize: 13,
+    color: "#047857",
+    lineHeight: 18,
+  },
+  calendarButton: {
+    backgroundColor: "#003087",
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 8,
+  },
+  calendarButtonDisabled: {
+    opacity: 0.7,
+  },
+  calendarLoadingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  calendarButtonText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "800",
   },
   completeButton: {
     flex: 1,
