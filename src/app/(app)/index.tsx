@@ -1,3 +1,4 @@
+import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ComponentRef, useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -67,6 +68,46 @@ export default function Index() {
   const { user } = useAuth();
   const [loggingOut, setLoggingOut] = useState<boolean>(false);
   const [showProfileMenu, setShowProfileMenu] = useState<boolean>(false);
+  const [profileImage, setProfileImage] = useState<string | null>(null);
+  const [profileImageError, setProfileImageError] = useState<string | null>(
+    null,
+  );
+
+  const handlePickProfileImage = async () => {
+    setProfileImageError(null);
+    try {
+      const permissionResult =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permissionResult.granted) {
+        setProfileImageError(
+          "Izin akses galeri foto ditolak. Aktifkan izin galeri di pengaturan perangkat.",
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.7,
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        setProfileImage(result.assets[0].uri);
+      }
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Gagal memilih foto profil dari galeri.";
+      setProfileImageError(msg);
+    }
+  };
+
+  const handleRemoveProfileImage = () => {
+    setProfileImage(null);
+    setProfileImageError(null);
+  };
 
   const callsignMeta = user?.user_metadata?.callsign;
   const memberName =
@@ -573,7 +614,17 @@ export default function Index() {
               activeOpacity={0.85}
             >
               <View style={memberStyles.pillAvatar}>
-                <Text style={memberStyles.pillAvatarText}>{memberInitial}</Text>
+                {profileImage !== null ? (
+                  <Image
+                    source={{ uri: profileImage }}
+                    style={memberStyles.pillAvatarImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Text style={memberStyles.pillAvatarText}>
+                    {memberInitial}
+                  </Text>
+                )}
               </View>
               <Text style={memberStyles.pillName} numberOfLines={1}>
                 {memberName}
@@ -759,13 +810,53 @@ export default function Index() {
             onPress={(event) => event.stopPropagation()}
           >
             <View style={memberStyles.modalAvatar}>
-              <Text style={memberStyles.modalAvatarText}>{memberInitial}</Text>
+              {profileImage !== null ? (
+                <Image
+                  source={{ uri: profileImage }}
+                  style={memberStyles.modalAvatarImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Text style={memberStyles.modalAvatarText}>
+                  {memberInitial}
+                </Text>
+              )}
             </View>
             <Text style={memberStyles.modalBadge}>AKUN MEMBER</Text>
             <Text style={memberStyles.modalName}>{memberName}</Text>
             <Text style={memberStyles.modalEmail}>{memberEmail}</Text>
 
+            {profileImageError && (
+              <Text style={memberStyles.profileErrorText}>
+                {profileImageError}
+              </Text>
+            )}
+
             <View style={memberStyles.modalActions}>
+              <TouchableOpacity
+                style={memberStyles.photoButton}
+                onPress={handlePickProfileImage}
+                disabled={loggingOut}
+                activeOpacity={0.85}
+              >
+                <Text style={memberStyles.photoButtonText}>
+                  Ubah Foto Profil
+                </Text>
+              </TouchableOpacity>
+
+              {profileImage !== null && (
+                <TouchableOpacity
+                  style={memberStyles.removePhotoButton}
+                  onPress={handleRemoveProfileImage}
+                  disabled={loggingOut}
+                  activeOpacity={0.85}
+                >
+                  <Text style={memberStyles.removePhotoButtonText}>
+                    Hapus Foto
+                  </Text>
+                </TouchableOpacity>
+              )}
+
               <TouchableOpacity
                 style={[
                   memberStyles.logoutButton,
@@ -825,6 +916,12 @@ const memberStyles = StyleSheet.create({
     backgroundColor: "#003087",
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
+  },
+  pillAvatarImage: {
+    width: 28,
+    height: 28,
+    borderRadius: 999,
   },
   pillAvatarText: {
     color: "#FFFFFF",
@@ -867,6 +964,12 @@ const memberStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
+    overflow: "hidden",
+  },
+  modalAvatarImage: {
+    width: 56,
+    height: 56,
+    borderRadius: 999,
   },
   modalAvatarText: {
     color: "#FFFFFF",
@@ -896,6 +999,42 @@ const memberStyles = StyleSheet.create({
   modalActions: {
     width: "100%",
     gap: 10,
+  },
+  profileErrorText: {
+    color: "#DC2626",
+    fontSize: 12,
+    fontWeight: "600",
+    textAlign: "center",
+    marginBottom: 12,
+    lineHeight: 17,
+  },
+  photoButton: {
+    backgroundColor: "#0071DC",
+    paddingVertical: 12,
+    borderRadius: 10,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  photoButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  removePhotoButton: {
+    backgroundColor: "#EFF6FF",
+    borderWidth: 1,
+    borderColor: "#BFDBFE",
+    paddingVertical: 11,
+    borderRadius: 10,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  removePhotoButtonText: {
+    color: "#003087",
+    fontSize: 13,
+    fontWeight: "700",
   },
   logoutButton: {
     backgroundColor: "#DC2626",
