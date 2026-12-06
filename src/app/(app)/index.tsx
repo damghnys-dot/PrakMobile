@@ -39,6 +39,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useRental } from "../../context/RentalContext";
 import { supabase } from "../../lib/supabase";
 import { createBooking, parseDurasiHari } from "../../services/bookingService";
+import { scheduleBookingNotifications } from "../../services/bookingNotificationService";
 
 export default function Index() {
   const router = useRouter();
@@ -118,6 +119,9 @@ export default function Index() {
   const [bookingData, setBookingData] = useState<BookingData | null>(null);
   const [savingBooking, setSavingBooking] = useState<boolean>(false);
   const [saveBookingError, setSaveBookingError] = useState<string | null>(null);
+  const [saveNotificationError, setSaveNotificationError] = useState<
+    string | null
+  >(null);
   const [saveBookingMessage, setSaveBookingMessage] = useState<string | null>(
     null,
   );
@@ -226,6 +230,7 @@ export default function Index() {
   const handleBookingSuccess = async (data: BookingData) => {
     setBookingData(data);
     setSaveBookingError(null);
+    setSaveNotificationError(null);
     setSaveBookingMessage(null);
 
     setTimeout(() => {
@@ -242,7 +247,7 @@ export default function Index() {
    setSavingBooking(true);
     try {
       const formAny = data as any;
-      await createBooking({
+      const booking = await createBooking({
         userId: user.id,
         customerName:
           formAny.namaPenyewa || formAny.nama || formAny.name || memberName,
@@ -253,6 +258,25 @@ export default function Index() {
         totalHarga: data.totalHarga ?? data.paket.harga,
       });
       setSaveBookingMessage("Pesanan berhasil disimpan ke database cloud.");
+      try {
+        const scheduledCount = await scheduleBookingNotifications({
+          bookingId: booking.id,
+          packageName: data.paket.namaPaket,
+          startDateText: data.tanggal,
+          durationDays: data.durasiHari ?? parseDurasiHari(data.paket.durasi),
+        });
+        setSaveBookingMessage(
+          `Pesanan tersimpan. ${scheduledCount} notifikasi pesanan dan billing berhasil dijadwalkan.`,
+        );
+      } catch (notificationError: unknown) {
+        const message =
+          notificationError instanceof Error
+            ? notificationError.message
+            : "Terjadi kesalahan saat menjadwalkan notifikasi.";
+        setSaveNotificationError(
+          `Pesanan sudah tersimpan, tetapi notifikasi gagal dijadwalkan: ${message}`,
+        );
+      }
     } catch (err: unknown) {
       const msg =
         err instanceof Error
@@ -600,6 +624,14 @@ export default function Index() {
               {saveBookingError && !savingBooking && (
                 <View style={memberStyles.errorBox}>
                   <Text style={memberStyles.errorText}>{saveBookingError}</Text>
+                </View>
+              )}
+
+              {saveNotificationError && !savingBooking && (
+                <View style={memberStyles.errorBox}>
+                  <Text style={memberStyles.errorText}>
+                    {saveNotificationError}
+                  </Text>
                 </View>
               )}
 

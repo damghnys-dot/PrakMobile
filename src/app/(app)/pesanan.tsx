@@ -21,6 +21,7 @@ import {
   addBookingReminderToCalendar,
   CalendarReminderResult,
 } from "../../services/calendarService";
+import { cancelBookingNotifications } from "../../services/bookingNotificationService";
 import { Booking } from "../../types/booking";
 
 type FilterTab = "semua" | "aktif" | "selesai";
@@ -161,6 +162,19 @@ export default function PesananScreen() {
           ? err.message
           : "Gagal memperbarui status pesanan. Data telah dikembalikan.";
       setBookingActionError(msg);
+      return;
+    }
+
+    try {
+      await cancelBookingNotifications(bookingId);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Gagal membatalkan notifikasi pesanan.";
+      setBookingActionError(
+        `Status pesanan sudah diperbarui, tetapi notifikasinya gagal dibatalkan: ${msg}`,
+      );
     }
   };
 
@@ -179,6 +193,19 @@ export default function PesananScreen() {
           ? err.message
           : "Gagal menghapus pesanan. Data telah dikembalikan.";
       setBookingActionError(msg);
+      return;
+    }
+
+    try {
+      await cancelBookingNotifications(bookingId);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Gagal membatalkan notifikasi pesanan.";
+      setBookingActionError(
+        `Pesanan sudah dihapus, tetapi notifikasinya gagal dibatalkan: ${msg}`,
+      );
     }
   };
 
