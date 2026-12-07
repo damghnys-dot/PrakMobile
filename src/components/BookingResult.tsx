@@ -1,8 +1,10 @@
+import * as Clipboard from "expo-clipboard";
+import * as Haptics from "expo-haptics";
 import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-import { BookingData } from "./BookingForm";
 import { hitungBatasPengembalian } from "../utils/rentalDate";
+import { BookingData } from "./BookingForm";
 
 interface BookingResultProps {
   bookingData: BookingData | null;
@@ -14,20 +16,62 @@ export default function BookingResult({
   onViewHistory,
 }: BookingResultProps) {
   const [status, setStatus] = useState("Menunggu Konfirmasi");
+  const [copied, setCopied] = useState(false);
 
   const formatRupiah = (angka: number) => {
     return `Rp ${angka.toLocaleString("id-ID")}`;
-  };
-
-  const handleKonfirmasi = () => {
-    setStatus("Booking Dikonfirmasi");
-    alert("Booking berhasil dikonfirmasi!");
   };
 
   const deadlineText = bookingData
     ? bookingData.batasPengembalian ||
       hitungBatasPengembalian(bookingData.tanggal, bookingData.paket.durasi)
     : null;
+
+  const handleKonfirmasi = async () => {
+    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setStatus("Booking Dikonfirmasi");
+    alert("Booking berhasil dikonfirmasi!");
+  };
+
+  const handleCopyRingkasan = async () => {
+    if (!bookingData) return;
+
+    const totalBayar = formatRupiah(
+      bookingData.totalHarga ?? bookingData.paket.harga
+    );
+    const durasiText = bookingData.durasiHari
+      ? `${bookingData.durasiHari} Hari`
+      : bookingData.paket.durasi;
+
+    const ringkasanText = [
+      `=== DETAIL BOOKING RENTAL PS ===`,
+      `Nama Penyewa : ${bookingData.nama}`,
+      `No. WhatsApp : ${bookingData.whatsapp}`,
+      `Paket        : ${bookingData.paket.namaPaket} (${bookingData.paket.konsol})`,
+      `Durasi       : ${durasiText}`,
+      `Tanggal Sewa : ${bookingData.tanggal}`,
+      deadlineText ? `Batas Kembali: ${deadlineText}` : null,
+      bookingData.catatan ? `Catatan      : ${bookingData.catatan}` : null,
+      `Total Bayar  : ${totalBayar}`,
+      `Status       : ${status}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    try {
+      await Clipboard.setStringAsync(ringkasanText);
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setCopied(true);
+      Alert.alert(
+        "Berhasil Disalin",
+        "Detail pemesanan berhasil disalin ke clipboard perangkat."
+      );
+      setTimeout(() => setCopied(false), 3000);
+    } catch {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      Alert.alert("Gagal", "Tidak dapat menyalin detail pemesanan.");
+    }
+  };
 
   if (!bookingData) {
     return (
@@ -70,7 +114,24 @@ export default function BookingResult({
 
         <View style={styles.divider} />
 
-        <Text style={styles.detailTitle}>Detail Pemesanan</Text>
+        <View style={styles.detailHeaderRow}>
+          <Text style={styles.detailTitle}>Detail Pemesanan</Text>
+
+          <TouchableOpacity
+            style={[styles.copyButton, copied && styles.copyButtonSuccess]}
+            onPress={handleCopyRingkasan}
+            activeOpacity={0.8}
+          >
+            <Text
+              style={[
+                styles.copyButtonText,
+                copied && styles.copyButtonTextSuccess,
+              ]}
+            >
+              {copied ? "✓ Tersalin" : "Salin Detail"}
+            </Text>
+          </TouchableOpacity>
+        </View>
 
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Nama Penyewa</Text>
@@ -166,7 +227,10 @@ export default function BookingResult({
         {onViewHistory && (
           <TouchableOpacity
             style={styles.historyButton}
-            onPress={onViewHistory}
+            onPress={async () => {
+              await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              onViewHistory();
+            }}
             activeOpacity={0.85}
           >
             <Text style={styles.historyButtonText}>Lihat Riwayat Pesanan</Text>
@@ -295,11 +359,41 @@ const styles = StyleSheet.create({
     marginVertical: 16,
   },
 
+  detailHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+
   detailTitle: {
     color: "#0071DC",
     fontSize: 13,
     fontWeight: "700",
-    marginBottom: 12,
+  },
+
+  copyButton: {
+    backgroundColor: "#EFF6FF",
+    borderWidth: 1,
+    borderColor: "#BFDBFE",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+  },
+
+  copyButtonSuccess: {
+    backgroundColor: "#DCFCE7",
+    borderColor: "#86EFAC",
+  },
+
+  copyButtonText: {
+    color: "#00439C",
+    fontSize: 11,
+    fontWeight: "700",
+  },
+
+  copyButtonTextSuccess: {
+    color: "#15803D",
   },
 
   detailRow: {
