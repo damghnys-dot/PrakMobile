@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
 import {
@@ -83,11 +84,13 @@ export default function BookingForm({
   const [locationError, setLocationError] = useState<string | null>(null);
 
   const handleGetLocation = async () => {
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setLocationError(null);
     setLocationLoading(true);
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
+        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         setLocationError(
           "Izin akses lokasi ditolak. Aktifkan izin lokasi di pengaturan perangkat untuk mengambil koordinat GPS.",
         );
@@ -96,7 +99,9 @@ export default function BookingForm({
 
       const currentPosition = await Location.getCurrentPositionAsync({});
       setLocation(currentPosition);
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (err: unknown) {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       const msg =
         err instanceof Error
           ? err.message
@@ -107,7 +112,8 @@ export default function BookingForm({
     }
   };
 
-  const handleClearLocation = () => {
+  const handleClearLocation = async () => {
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setLocation(null);
     setLocationError(null);
   };
@@ -118,7 +124,8 @@ export default function BookingForm({
   const tarifPerHari = paketTerpilih ? getDailyRate(paketTerpilih) : 0;
   const estimasiTotalHarga = paketTerpilih ? tarifPerHari * durasiHari : 0;
 
-  const handleApplyDateRange = (nextStart: Date, nextEnd: Date) => {
+  const handleApplyDateRange = async (nextStart: Date, nextEnd: Date) => {
+    await Haptics.selectionAsync();
     setStartDate(startOfDay(nextStart));
     setEndDate(startOfDay(nextEnd));
     setCalendarResult(null);
@@ -129,6 +136,7 @@ export default function BookingForm({
     if (calendarSaving) return;
 
     if (!paketTerpilih) {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       setCalendarResult({
         success: false,
         message: "Pilih paket rental terlebih dahulu sebelum menyimpan pengingat.",
@@ -136,6 +144,7 @@ export default function BookingForm({
       return;
     }
 
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setCalendarSaving(true);
     setCalendarResult(null);
     try {
@@ -146,7 +155,15 @@ export default function BookingForm({
         total_harga: estimasiTotalHarga,
       });
       setCalendarResult(result);
+      if (result.success) {
+        await Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Success
+        );
+      } else {
+        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
     } catch (err: unknown) {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setCalendarResult({
         success: false,
         message:
@@ -173,28 +190,34 @@ export default function BookingForm({
     return `Rp ${angka.toLocaleString("id-ID")}`;
   };
 
-  const handlePilihPaket = (paket: PaketRental) => {
+  const handlePilihPaket = async (paket: PaketRental) => {
+    await Haptics.selectionAsync();
     setPaketTerpilih(paket);
     setShowPaket(false);
     setError("");
     onSelectPaket?.(paket);
   };
 
-  const handleBooking = () => {
+  const handleBooking = async () => {
     if (nama.trim() === "") {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setError("Nama penyewa wajib diisi.");
       return;
     }
 
     if (whatsapp.trim() === "") {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setError("Nomor WhatsApp wajib diisi.");
       return;
     }
 
     if (paketTerpilih === null) {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setError("Silakan pilih paket rental terlebih dahulu.");
       return;
     }
+
+    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     const bookingData: BookingData = {
       nama,
@@ -245,7 +268,7 @@ export default function BookingForm({
           />
         </View>
 
-         <View style={styles.inputGroup}>
+        <View style={styles.inputGroup}>
           <Text style={styles.label}>Alamat</Text>
 
           <TextInput
@@ -257,14 +280,15 @@ export default function BookingForm({
           />
         </View>
 
-        
-      
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Pilih Paket Rental</Text>
 
           <TouchableOpacity
             style={styles.selectButton}
-            onPress={() => setShowPaket(!showPaket)}
+            onPress={async () => {
+              await Haptics.selectionAsync();
+              setShowPaket(!showPaket);
+            }}
             activeOpacity={0.8}
           >
             <Text
@@ -350,7 +374,10 @@ export default function BookingForm({
 
           <Pressable
             style={styles.scheduleCard}
-            onPress={() => setShowDatePicker(true)}
+            onPress={async () => {
+              await Haptics.selectionAsync();
+              setShowDatePicker(true);
+            }}
           >
             <View style={styles.scheduleSide}>
               <Text style={styles.scheduleSideLabel}>Mulai Sewa</Text>
@@ -747,6 +774,108 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
+  scheduleCard: {
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    borderRadius: 10,
+    padding: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+
+  scheduleSide: {
+    flex: 1,
+  },
+
+  scheduleSideRight: {
+    flex: 1,
+    alignItems: "flex-end",
+  },
+
+  scheduleSideLabel: {
+    fontSize: 11,
+    color: "#64748B",
+    marginBottom: 3,
+  },
+
+  scheduleSideDate: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+
+  scheduleDurationBadge: {
+    backgroundColor: "#DBEAFE",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginHorizontal: 8,
+  },
+
+  scheduleDurationText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#1D4ED8",
+  },
+
+  priceEstimateCard: {
+    marginTop: 10,
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 8,
+    padding: 12,
+  },
+
+  priceEstimateHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  priceEstimateLabel: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#475569",
+  },
+
+  priceEstimateValue: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#00439C",
+  },
+
+  priceEstimateBreakdown: {
+    fontSize: 11,
+    color: "#64748B",
+    marginTop: 4,
+  },
+
+  calendarReminderButton: {
+    marginTop: 10,
+    backgroundColor: "#0F172A",
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  calendarReminderButtonText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+
+  calendarSuccessText: {
+    color: "#15803D",
+    fontSize: 12,
+    fontWeight: "600",
+    marginTop: 8,
+  },
+
   errorContainer: {
     backgroundColor: "#FEF2F2",
     borderWidth: 1,
@@ -774,17 +903,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "700",
-  },
-
-  estimateContainer: {
-    marginTop: 6,
-    paddingHorizontal: 2,
-  },
-
-  estimateText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#0071DC",
   },
 
   locationButton: {
@@ -863,126 +981,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 3,
+    marginTop: 4,
   },
 
   locationMetaLabel: {
     fontSize: 12,
     color: "#475569",
-    fontWeight: "600",
   },
 
   locationMetaValue: {
     fontSize: 12,
+    fontWeight: "700",
     color: "#0F172A",
-    fontWeight: "700",
-  },
-
-  scheduleCard: {
-    backgroundColor: "#F8FAFC",
-    borderWidth: 1.5,
-    borderColor: "#CBD5E1",
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-
-  scheduleSide: {
-    flex: 1,
-  },
-
-  scheduleSideRight: {
-    flex: 1,
-    alignItems: "flex-end",
-  },
-
-  scheduleSideLabel: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#64748B",
-    marginBottom: 3,
-  },
-
-  scheduleSideDate: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: "#0F172A",
-  },
-
-  scheduleDurationBadge: {
-    backgroundColor: "#0071DC",
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-
-  scheduleDurationText: {
-    color: "#FFFFFF",
-    fontSize: 11,
-    fontWeight: "800",
-  },
-
-  priceEstimateCard: {
-    marginTop: 10,
-    backgroundColor: "#EBF5FF",
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-
-  priceEstimateHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 8,
-  },
-
-  priceEstimateLabel: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#00439C",
-  },
-
-  priceEstimateValue: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: "#0071DC",
-  },
-
-  priceEstimateBreakdown: {
-    marginTop: 4,
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#334155",
-  },
-
-  calendarReminderButton: {
-    marginTop: 10,
-    backgroundColor: "#003087",
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  calendarReminderButtonText: {
-    color: "#FFFFFF",
-    fontSize: 13,
-    fontWeight: "700",
-  },
-
-  calendarSuccessText: {
-    color: "#047857",
-    fontSize: 12,
-    fontWeight: "600",
-    marginTop: 8,
-    lineHeight: 17,
   },
 });
