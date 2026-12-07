@@ -10,6 +10,10 @@ export default function AppLayout() {
           options={{ title: "TRIO PlayStation", headerShown: false }}
         />
         <Stack.Screen
+          name="admin"
+          options={{ title: "Admin Dashboard", headerShown: false }}
+        />
+        <Stack.Screen
           name="paket/[id]"
           options={{
             title: "Detail Paket Rental",

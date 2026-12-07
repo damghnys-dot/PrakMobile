@@ -17,6 +17,8 @@ export function parseDurasiHari(durasi: string): number {
 
 export interface CreateBookingPayload {
   userId: string;
+  customerName?: string;
+  whatsapp?: string;
   paketNama: string;
   durasiHari: number;
   totalHarga: number;
@@ -33,10 +35,12 @@ export async function createBooking(
     .insert([
       {
         user_id: payload.userId,
+        customer_name: payload.customerName || "Member TRIO",
+        whatsapp: payload.whatsapp || "-",
         paket_nama: payload.paketNama,
         durasi_hari: durasiHari,
         total_harga: totalHarga,
-        status: "aktif",
+        status: "Menunggu Konfirmasi",
       },
     ])
     .select()
@@ -65,7 +69,7 @@ export async function fetchUserBookings(): Promise<Booking[]> {
 export async function completeBookingById(bookingId: string): Promise<void> {
   const { error } = await supabase
     .from("bookings")
-    .update({ status: "selesai" })
+    .update({ status: "Selesai" })
     .eq("id", bookingId);
 
   if (error) {

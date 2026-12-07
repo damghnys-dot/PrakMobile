@@ -8,10 +8,14 @@ import React, {
 } from "react";
 import { supabase } from "../lib/supabase";
 
+export type UserRole = "user" | "admin";
+
 export interface AuthContextType {
   user: User | null;
   session: Session | null;
+  role: UserRole;
   isLoading: boolean;
+  signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -65,8 +69,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     };
   }, []);
 
+  const signOut = async () => {
+    await supabase.auth.signOut();
+  };
+
+  const role: UserRole =
+    user?.user_metadata?.role === "admin" ? "admin" : "user";
+
   return (
-    <AuthContext.Provider value={{ user, session, isLoading }}>
+    <AuthContext.Provider value={{ user, session, role, isLoading, signOut }}>
       {children}
     </AuthContext.Provider>
   );

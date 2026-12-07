@@ -52,7 +52,7 @@ export default function Index() {
   >("keahlian");
 
   const { selectedPaket, setSelectedPaket } = useRental();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const [loggingOut, setLoggingOut] = useState<boolean>(false);
   const [showProfileMenu, setShowProfileMenu] = useState<boolean>(false);
   const [profileImage, setProfileImage] = useState<string | null>(null);
@@ -102,7 +102,6 @@ export default function Index() {
       ? callsignMeta.trim()
       : user?.email || "Member TRIO";
   const memberEmail = user?.email || "-";
-  //const memberPhone = user?.user_metadata?.phone || "-";
   const memberInitial = memberName.charAt(0).toUpperCase() || "M";
 
   const handleLogout = async () => {
@@ -240,10 +239,15 @@ export default function Index() {
       return;
     }
 
-    setSavingBooking(true);
+   setSavingBooking(true);
     try {
+      const formAny = data as any;
       await createBooking({
         userId: user.id,
+        customerName:
+          formAny.namaPenyewa || formAny.nama || formAny.name || memberName,
+        whatsapp:
+          formAny.nomorWhatsapp || formAny.whatsapp || formAny.noHp || "-",
         paketNama: data.paket.namaPaket,
         durasiHari: data.durasiHari ?? parseDurasiHari(data.paket.durasi),
         totalHarga: data.totalHarga ?? data.paket.harga,
@@ -259,30 +263,7 @@ export default function Index() {
       setSavingBooking(false);
     }
   };
-  const sapaHalo = (): Promise<string> => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve("halo");
-      }, 500);
-    });
-  };
 
-  const handleKlikHalo = () => {
-    sapaHalo().then((pesan) => {
-      alert(pesan);
-    });
-  };
-  const ambilSaya = (): Promise<string> => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve("saya");
-      }, 500);
-    });
-  };
-  const handleKlikSaya = async () => {
-    const hasil = await ambilSaya();
-    alert(hasil);
-  };
   const aboutContent = (
     <View style={profileStyles.profileWrapper}>
       <View style={profileStyles.profileCard}>
@@ -435,6 +416,24 @@ export default function Index() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
+
+      {/* Banner Pintas Khusus Admin saat melihat Tampilan User */}
+      {role === "admin" && (
+        <View style={memberStyles.adminBanner}>
+          <Text style={memberStyles.adminBannerText}>
+            Mode Pratinjau User (Akun Admin)
+          </Text>
+          <TouchableOpacity
+            onPress={() => router.push("/(app)/admin")}
+            activeOpacity={0.85}
+            style={memberStyles.adminBannerBtn}
+          >
+            <Text style={memberStyles.adminBannerBtnText}>
+              Kembali ke Admin Panel
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <View style={styles.headerContainer}>
         <View style={styles.topHeaderBar}>
@@ -648,7 +647,9 @@ export default function Index() {
                 </Text>
               )}
             </View>
-            <Text style={memberStyles.modalBadge}>AKUN MEMBER</Text>
+            <Text style={memberStyles.modalBadge}>
+              {role === "admin" ? "AKUN ADMIN" : "AKUN MEMBER"}
+            </Text>
             <Text style={memberStyles.modalName}>{memberName}</Text>
             <Text style={memberStyles.modalEmail}>{memberEmail}</Text>
 
@@ -659,6 +660,22 @@ export default function Index() {
             )}
 
             <View style={memberStyles.modalActions}>
+              {role === "admin" && (
+                <TouchableOpacity
+                  style={memberStyles.adminModalButton}
+                  onPress={() => {
+                    setShowProfileMenu(false);
+                    router.push("/(app)/admin");
+                  }}
+                  disabled={loggingOut}
+                  activeOpacity={0.85}
+                >
+                  <Text style={memberStyles.adminModalButtonText}>
+                    Buka Admin Panel
+                  </Text>
+                </TouchableOpacity>
+              )}
+
               <TouchableOpacity
                 style={memberStyles.photoButton}
                 onPress={handlePickProfileImage}
@@ -716,6 +733,45 @@ export default function Index() {
 }
 
 const memberStyles = StyleSheet.create({
+  adminBanner: {
+    backgroundColor: "#1E293B",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderBottomWidth: 1,
+    borderBottomColor: "#334155",
+  },
+  adminBannerText: {
+    color: "#E2E8F0",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  adminBannerBtn: {
+    backgroundColor: "#DC2626",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  adminBannerBtnText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  adminModalButton: {
+    backgroundColor: "#1E293B",
+    paddingVertical: 12,
+    borderRadius: 10,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  adminModalButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "800",
+  },
   headerRightGroup: {
     flexDirection: "row",
     alignItems: "center",
