@@ -223,7 +223,7 @@ export default function BerandaTabScreen() {
               style={styles.searchInput}
               value={searchQuery}
               onChangeText={setSearchQuery}
-              placeholder="Cari paket PS4, PS5, harian, mingguan..."
+              placeholder="Cari PS4 Slim, PS4 Pro, PS5 Slim, PS5 Pro..."
               placeholderTextColor="#94A3B8"
               returnKeyType="search"
             />
@@ -252,13 +252,13 @@ export default function BerandaTabScreen() {
               onPress={() => router.push("/(app)/paket/4")}
             >
               <View style={styles.promoBadgeOrange}>
-                <Text style={styles.promoBadgeOrangeText}>HEMAT MINGGUAN</Text>
+                <Text style={styles.promoBadgeOrangeText}>FLAGSHIP 4K</Text>
               </View>
               <Text style={styles.promoTitle} numberOfLines={1}>
-                PS5 Spartan King
+                PS5 Pro
               </Text>
               <Text style={styles.promoSubtitle} numberOfLines={2}>
-                7 Hari + Gratis Antar Jemput
+                SSD 2 TB + Gratis Antar Jemput
               </Text>
             </Pressable>
 
@@ -268,13 +268,13 @@ export default function BerandaTabScreen() {
                 styles.promoCardRight,
                 pressed && styles.pressedScale,
               ]}
-              onPress={() => router.push("/(app)/paket/2")}
+              onPress={() => router.push("/(app)/paket/3")}
             >
               <View style={styles.promoBadgeYellow}>
                 <Text style={styles.promoBadgeYellowText}>TERLARIS</Text>
               </View>
               <Text style={styles.promoTitle} numberOfLines={1}>
-                PS5 Spartan Ultra
+                PS5 Slim
               </Text>
               <Text style={styles.promoSubtitle} numberOfLines={2}>
                 2 Stik DualSense & Support 4K

@@ -20,6 +20,54 @@ const SYARAT_SEWA = [
   "Kerusakan akibat kelalaian penggunaan menjadi tanggung jawab penyewa.",
 ];
 
+interface ConsoleSpecs {
+  visual: string;
+  controller: string;
+  storage: string;
+}
+
+const getConsoleSpecs = (namaPaket: string): ConsoleSpecs => {
+  const lower = namaPaket.toLowerCase();
+  if (lower.includes("ps5 pro")) {
+    return {
+      visual:
+        "Teknologi PSSR 4K 60fps super mulus dengan Ray Tracing maksimal untuk detail grafis terbaik",
+      controller:
+        "2 Stik DualSense Wireless Original dengan Haptic Feedback dan Adaptive Triggers",
+      storage:
+        "SSD Ultra-High Speed 2 TB menampung banyak game AAA terbaru tanpa antre install",
+    };
+  }
+  if (lower.includes("ps5 slim")) {
+    return {
+      visual:
+        "Mendukung TV 4K HDR hingga 120Hz dengan performa responsif dan desain ringkas",
+      controller:
+        "2 Stik DualSense Wireless Original dengan Haptic Feedback dan Adaptive Triggers",
+      storage:
+        "SSD NVMe 1 TB untuk loading super cepat dan akses koleksi game PS5 terbaru",
+    };
+  }
+  if (lower.includes("ps4 pro")) {
+    return {
+      visual:
+        "Mendukung output resolusi 4K dan HDR dengan frame rate lebih stabil",
+      controller:
+        "2 Stik DualShock 4 Wireless Original presisi dan nyaman untuk mabar",
+      storage:
+        "Penyimpanan luas terisi penuh koleksi game populer siap main",
+    };
+  }
+  return {
+    visual:
+      "Full HD 1080p HDR dengan bodi ramping, suara kipas senyap, dan hemat daya",
+    controller:
+      "2 Stik DualShock 4 Wireless Original dengan kabel HDMI dan power lengkap",
+    storage:
+      "Terisi penuh koleksi game bola, aksi, dan co-op favorit yang siap langsung dimainkan",
+  };
+};
+
 export default function DetailPaketScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -71,6 +119,7 @@ export default function DetailPaketScreen() {
   }
 
   const isPS5 = paket.konsol.toUpperCase().includes("PS5");
+  const consoleSpecs = getConsoleSpecs(paket.namaPaket);
   const bottomBarPadding = insets.bottom > 0 ? insets.bottom : 14;
 
   return (
@@ -194,7 +243,7 @@ export default function DetailPaketScreen() {
 
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>
-              Spesifikasi Konsol {paket.konsol}
+              Spesifikasi {paket.namaPaket}
             </Text>
             <Text style={styles.sectionSubtitle}>
               Performa prima untuk sesi bermain solo maupun mabar
@@ -207,11 +256,7 @@ export default function DetailPaketScreen() {
                 </View>
                 <View style={styles.specBody}>
                   <Text style={styles.specLabel}>Visual & Resolusi</Text>
-                  <Text style={styles.specValue}>
-                    {isPS5
-                      ? "Mendukung 4K HDR 120Hz untuk visual ultra tajam dan halus"
-                      : "Full HD 1080p HDR dengan frame rate stabil"}
-                  </Text>
+                  <Text style={styles.specValue}>{consoleSpecs.visual}</Text>
                 </View>
               </View>
 
@@ -226,9 +271,7 @@ export default function DetailPaketScreen() {
                 <View style={styles.specBody}>
                   <Text style={styles.specLabel}>Kontroler Stik</Text>
                   <Text style={styles.specValue}>
-                    {isPS5
-                      ? "DualSense Wireless Controller dengan Haptic Feedback"
-                      : "DualShock 4 Wireless Controller original responsif"}
+                    {consoleSpecs.controller}
                   </Text>
                 </View>
               </View>
@@ -239,11 +282,7 @@ export default function DetailPaketScreen() {
                 </View>
                 <View style={styles.specBody}>
                   <Text style={styles.specLabel}>Penyimpanan & Game</Text>
-                  <Text style={styles.specValue}>
-                    {isPS5
-                      ? "SSD NVMe berkecepatan tinggi berisi game AAA terbaru"
-                      : "Storage 1TB penuh dengan pilihan game bola, aksi, dan co-op"}
-                  </Text>
+                  <Text style={styles.specValue}>{consoleSpecs.storage}</Text>
                 </View>
               </View>
             </View>
@@ -277,7 +316,7 @@ export default function DetailPaketScreen() {
             <Text style={styles.stickyLabel}>Mulai dari</Text>
             <View style={styles.stickyPriceRow}>
               <Text style={styles.stickyPrice}>{formatRupiah(paket.harga)}</Text>
-              <Text style={styles.stickyDuration}> / {paket.durasi}</Text>
+              <Text style={styles.stickyDuration}> / hari</Text>
             </View>
           </View>
 

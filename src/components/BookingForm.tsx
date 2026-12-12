@@ -11,7 +11,6 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { parseDurasiHari } from "../services/bookingService";
 import {
   addBookingReminderToCalendar,
   CalendarReminderResult,
@@ -43,11 +42,6 @@ const formatCompactDate = (date: Date): string => {
   const day = String(date.getDate()).padStart(2, "0");
   const month = BULAN_SINGKAT[date.getMonth()];
   return `${day} ${month} ${date.getFullYear()}`;
-};
-
-const getDailyRate = (paket: PaketRental): number => {
-  const paketDays = parseDurasiHari(paket.durasi);
-  return paketDays > 1 ? Math.round(paket.harga / paketDays) : paket.harga;
 };
 
 const safeImpact = async (style: Haptics.ImpactFeedbackStyle) => {
@@ -168,8 +162,10 @@ export default function BookingForm({
   const durasiHari = calculateDurationDays(startDate, endDate);
   const formattedStartDate = formatTanggalIndonesia(startDate);
   const formattedEndDate = formatTanggalIndonesia(endDate);
-  const tarifPerHari = paketTerpilih ? getDailyRate(paketTerpilih) : 0;
-  const estimasiTotalHarga = paketTerpilih ? tarifPerHari * durasiHari : 0;
+  const tarifPerHari = paketTerpilih ? paketTerpilih.harga : 0;
+  const estimasiTotalHarga = paketTerpilih
+    ? paketTerpilih.harga * durasiHari
+    : 0;
 
   const handleApplyDateRange = async (nextStart: Date, nextEnd: Date) => {
     await safeSelection();
@@ -353,7 +349,7 @@ export default function BookingForm({
                         </Text>
                       </View>
                       <Text style={styles.packagePrice}>
-                        {formatRupiah(paket.harga)}
+                        {formatRupiah(paket.harga)} / hari
                       </Text>
                     </Pressable>
                   );

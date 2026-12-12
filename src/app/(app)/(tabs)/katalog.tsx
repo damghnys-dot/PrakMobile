@@ -29,7 +29,7 @@ export default function KatalogScreen() {
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   const [selectedUnit, setSelectedUnit] = useState<string>(
-    DAFTAR_PAKET[0]?.namaPaket || "Paket Harian PS4 Spartan",
+    DAFTAR_PAKET[0]?.namaPaket || "PS4 Slim",
   );
   const [durasiHariInput, setDurasiHariInput] = useState<string>("3");
   const [checkingStok, setCheckingStok] = useState<boolean>(false);

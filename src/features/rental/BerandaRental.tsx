@@ -174,8 +174,8 @@ export const BerandaRental: React.FC<BerandaRentalProps> = ({
           </View>
           <Text style={styles.emptyTitle}>Paket tidak ditemukan</Text>
           <Text style={styles.emptySubtitle}>
-            Coba gunakan kata kunci lain seperti PS4, PS5, harian, atau
-            mingguan.
+            Coba gunakan kata kunci lain seperti PS4 Slim, PS4 Pro, PS5 Slim,
+            atau PS5 Pro.
           </Text>
           <Pressable
             style={({ pressed }) => [
@@ -258,9 +258,12 @@ export const BerandaRental: React.FC<BerandaRentalProps> = ({
                   </Text>
 
                   <View style={styles.priceBlock}>
-                    <Text style={styles.priceText} numberOfLines={1}>
-                      {formatRupiah(paket.harga)}
-                    </Text>
+                    <View style={styles.priceRow}>
+                      <Text style={styles.priceText} numberOfLines={1}>
+                        {formatRupiah(paket.harga)}
+                      </Text>
+                      <Text style={styles.priceUnitText}> / hari</Text>
+                    </View>
                     <Text style={styles.specialLabel} numberOfLines={1}>
                       Harga Spesial Aplikasi
                     </Text>
@@ -450,10 +453,20 @@ const styles = StyleSheet.create({
   priceBlock: {
     marginBottom: 10,
   },
+  priceRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    flexWrap: "wrap",
+  },
   priceText: {
     fontSize: 15,
     fontWeight: "800",
     color: "#FF5E1F",
+  },
+  priceUnitText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#64748B",
   },
   specialLabel: {
     fontSize: 10,
