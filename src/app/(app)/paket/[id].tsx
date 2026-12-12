@@ -1,28 +1,34 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import {
-  SafeAreaView,
+  Pressable,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
-  TouchableOpacity,
-  useWindowDimensions,
-  View
+  View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DAFTAR_PAKET } from "../../../constants/rental";
 import { useRental } from "../../../context/RentalContext";
 import { PaketRental } from "../../../types/rental";
 
+const SYARAT_SEWA = [
+  "Wajib menunjukkan kartu identitas asli (KTP/KTM) yang masih berlaku.",
+  "Verifikasi foto identitas dan alamat pengantaran sebelum unit dikirim.",
+  "Unit dikembalikan tepat waktu beserta seluruh kelengkapan kabel dan stik.",
+  "Kerusakan akibat kelalaian penggunaan menjadi tanggung jawab penyewa.",
+];
+
 export default function DetailPaketScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { setSelectedPaket } = useRental();
   const { id } = useLocalSearchParams<{ id: string }>();
+
   const paket: PaketRental | undefined = DAFTAR_PAKET.find(
     (item) => String(item.id) === String(id),
   );
-
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= 640;
 
   const formatRupiah = (angka: number): string =>
     `Rp ${angka.toLocaleString("id-ID")}`;
@@ -39,581 +45,594 @@ export default function DetailPaketScreen() {
 
   if (!paket) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <StatusBar barStyle="light-content" />
-        <View style={styles.notFoundContainer}>
-          <View style={styles.notFoundCard}>
-            <View style={styles.notFoundIconContainer}>
-              <Text style={styles.notFoundIconText}>!</Text>
-            </View>
-            <Text style={styles.notFoundTitle}>Paket Tidak Ditemukan</Text>
-            <Text style={styles.notFoundText}>
-              Maaf, paket rental dengan ID &quot;{id}&quot; tidak terdaftar
-              dalam katalog TRIO PlayStation.
-            </Text>
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={handleKembali}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.primaryButtonText}>Kembali ke Beranda</Text>
-            </TouchableOpacity>
+      <View style={styles.notFoundScreen}>
+        <StatusBar style="light" />
+        <View style={styles.notFoundCard}>
+          <View style={styles.notFoundIconCircle}>
+            <Ionicons name="alert-circle-outline" size={32} color="#DC2626" />
           </View>
+          <Text style={styles.notFoundTitle}>Paket Tidak Ditemukan</Text>
+          <Text style={styles.notFoundText}>
+            Maaf, paket rental dengan ID &quot;{id}&quot; tidak terdaftar dalam
+            katalog TRIO PlayStation.
+          </Text>
+          <Pressable
+            style={({ pressed }) => [
+              styles.notFoundButton,
+              pressed && styles.pressedScale,
+            ]}
+            onPress={handleKembali}
+          >
+            <Text style={styles.notFoundButtonText}>Kembali ke Beranda</Text>
+          </Pressable>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   const isPS5 = paket.konsol.toUpperCase().includes("PS5");
+  const bottomBarPadding = insets.bottom > 0 ? insets.bottom : 14;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" />
+    <View style={styles.root}>
+      <StatusBar style="light" />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        style={styles.scrollView}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: 112 + bottomBarPadding },
+        ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.containerWrapper}>
-          <View style={styles.mainCard}>
-            <View style={styles.badgesRow}>
-              <View
-                style={[
-                  styles.badgeKonsol,
-                  isPS5 ? styles.badgePS5 : styles.badgePS4,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.badgeKonsolText,
-                    isPS5 ? styles.textPS5 : styles.textPS4,
-                  ]}
-                >
-                  {paket.konsol}
+        <View style={styles.container}>
+          <View style={styles.heroCard}>
+            <View
+              style={[
+                styles.visualBanner,
+                isPS5 ? styles.bannerPS5 : styles.bannerPS4,
+              ]}
+            >
+              <View style={styles.bannerBgIcon}>
+                <Ionicons
+                  name={isPS5 ? "hardware-chip" : "game-controller"}
+                  size={112}
+                  color={isPS5 ? "#1E293B" : "#2563EB"}
+                />
+              </View>
+
+              <View style={styles.bannerCenter}>
+                <Ionicons
+                  name={
+                    isPS5 ? "hardware-chip-outline" : "game-controller-outline"
+                  }
+                  size={44}
+                  color="#FFFFFF"
+                />
+                <Text style={styles.bannerConsoleLabel}>
+                  PLAYSTATION {isPS5 ? "5" : "4"}
                 </Text>
               </View>
 
-              <View style={styles.badgeDurasi}>
-                <Text style={styles.badgeDurasiText}>{paket.durasi}</Text>
+              <View style={styles.bannerTopBadges}>
+                <View
+                  style={[
+                    styles.consoleBadge,
+                    isPS5 ? styles.consoleBadgePS5 : styles.consoleBadgePS4,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.consoleBadgeText,
+                      isPS5
+                        ? styles.consoleBadgeTextPS5
+                        : styles.consoleBadgeTextPS4,
+                    ]}
+                  >
+                    {paket.konsol}
+                  </Text>
+                </View>
+
+                <View style={styles.durationBadge}>
+                  <Ionicons name="time-outline" size={12} color="#FFFFFF" />
+                  <Text style={styles.durationBadgeText}>{paket.durasi}</Text>
+                </View>
               </View>
 
               {paket.isPopuler && (
-                <View style={styles.badgePopuler}>
-                  <Text style={styles.badgePopulerText}>Terpopuler</Text>
+                <View style={styles.popularBadge}>
+                  <Ionicons name="flame" size={12} color="#FFFFFF" />
+                  <Text style={styles.popularBadgeText}>Terlaris</Text>
                 </View>
               )}
             </View>
 
-            <Text style={styles.namaPaket}>{paket.namaPaket}</Text>
+            <View style={styles.heroBody}>
+              <Text style={styles.packageTitle}>{paket.namaPaket}</Text>
 
-            <View style={styles.priceContainer}>
-              <View style={styles.priceRow}>
-                <Text style={styles.hargaText}>
-                  {formatRupiah(paket.harga)}
+              <View style={styles.ratingRow}>
+                <Ionicons name="star" size={15} color="#F59E0B" />
+                <Text style={styles.ratingScore}>5.0/5.0</Text>
+                <Text style={styles.ratingSub}>
+                  {" • "}Unit Terawat & Siap Main
                 </Text>
-                <Text style={styles.durasiText}> / {paket.durasi}</Text>
               </View>
-              <Text style={styles.priceNote}>
-                *Harga sudah termasuk kelengkapan stik & game pilihan
-              </Text>
+
+              <View style={styles.priceNoteBox}>
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={16}
+                  color="#0194F3"
+                />
+                <Text style={styles.priceNoteText}>
+                  Harga sudah termasuk kelengkapan stik, kabel, dan koleksi game
+                  pilihan.
+                </Text>
+              </View>
             </View>
           </View>
 
           <View style={styles.sectionCard}>
-            <View style={styles.sectionHeaderRow}>
-              <View style={styles.sectionAccentBar} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.sectionTitle}>Fasilitas Paket</Text>
-                <Text style={styles.sectionSubtitle}>
-                  Kelengkapan unit yang kamu dapatkan selama sewa
-                </Text>
-              </View>
-            </View>
+            <Text style={styles.sectionTitle}>Fasilitas Paket</Text>
+            <Text style={styles.sectionSubtitle}>
+              Kelengkapan unit yang kamu dapatkan selama masa sewa
+            </Text>
 
-            <View style={styles.fiturList}>
+            <View style={styles.checkList}>
               {paket.fitur.map((fiturItem, index) => (
-                <View key={index} style={styles.fiturRow}>
-                  <View style={styles.checkCircle}>
-                    <Text style={styles.checkIcon}>✓</Text>
-                  </View>
-                  <Text style={styles.fiturText}>{fiturItem}</Text>
+                <View key={index} style={styles.checkRow}>
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={20}
+                    color="#10B981"
+                  />
+                  <Text style={styles.checkText}>{fiturItem}</Text>
                 </View>
               ))}
             </View>
           </View>
 
           <View style={styles.sectionCard}>
-            <View style={styles.sectionHeaderRow}>
-              <View style={styles.sectionAccentBar} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.sectionTitle}>
-                  Spesifikasi & Performa Unit {paket.konsol}
-                </Text>
-                <Text style={styles.sectionSubtitle}>
-                  Kondisi prima siap pakai untuk pengalaman gaming maksimal
-                </Text>
-              </View>
-            </View>
+            <Text style={styles.sectionTitle}>
+              Spesifikasi Konsol {paket.konsol}
+            </Text>
+            <Text style={styles.sectionSubtitle}>
+              Performa prima untuk sesi bermain solo maupun mabar
+            </Text>
 
-            <View style={styles.specGrid}>
-              <View style={styles.specItem}>
-                <Text style={styles.specLabel}>Visual & Resolusi</Text>
-                <Text style={styles.specValue}>
-                  {isPS5
-                    ? "Mendukung hingga 4K HDR 120Hz, visual ultra jernih & mulus"
-                    : "Full HD 1080p HDR grafis tajam dan stabil"}
-                </Text>
-              </View>
-
-              <View style={styles.specItem}>
-                <Text style={styles.specLabel}>Kontroler Stik</Text>
-                <Text style={styles.specValue}>
-                  {isPS5
-                    ? "DualSense Wireless Controller dengan Haptic Feedback & Adaptive Triggers"
-                    : "DualShock 4 Wireless Controller original dengan tombol presisi"}
-                </Text>
+            <View style={styles.specList}>
+              <View style={styles.specCard}>
+                <View style={styles.specIconBox}>
+                  <Ionicons name="tv-outline" size={18} color="#0194F3" />
+                </View>
+                <View style={styles.specBody}>
+                  <Text style={styles.specLabel}>Visual & Resolusi</Text>
+                  <Text style={styles.specValue}>
+                    {isPS5
+                      ? "Mendukung 4K HDR 120Hz untuk visual ultra tajam dan halus"
+                      : "Full HD 1080p HDR dengan frame rate stabil"}
+                  </Text>
+                </View>
               </View>
 
-              <View style={styles.specItem}>
-                <Text style={styles.specLabel}>Kapasitas & Storage</Text>
-                <Text style={styles.specValue}>
-                  {isPS5
-                    ? "Ultra-High Speed Custom SSD NVMe loading sekejap mata"
-                    : "1TB High Capacity Storage terisi penuh update game terbaru"}
-                </Text>
+              <View style={styles.specCard}>
+                <View style={styles.specIconBox}>
+                  <Ionicons
+                    name="game-controller-outline"
+                    size={18}
+                    color="#0194F3"
+                  />
+                </View>
+                <View style={styles.specBody}>
+                  <Text style={styles.specLabel}>Kontroler Stik</Text>
+                  <Text style={styles.specValue}>
+                    {isPS5
+                      ? "DualSense Wireless Controller dengan Haptic Feedback"
+                      : "DualShock 4 Wireless Controller original responsif"}
+                  </Text>
+                </View>
               </View>
 
-              <View style={styles.specItem}>
-                <Text style={styles.specLabel}>Game Terinstal</Text>
-                <Text style={styles.specValue}>
-                  Bebas pilih & request game populer: EA Sports FC 25 / FIFA,
-                  eFootball, GTA V, Marvel&apos;s Spider-Man, Mortal Kombat, God
-                  of War, dll.
-                </Text>
+              <View style={styles.specCard}>
+                <View style={styles.specIconBox}>
+                  <Ionicons name="disc-outline" size={18} color="#0194F3" />
+                </View>
+                <View style={styles.specBody}>
+                  <Text style={styles.specLabel}>Penyimpanan & Game</Text>
+                  <Text style={styles.specValue}>
+                    {isPS5
+                      ? "SSD NVMe berkecepatan tinggi berisi game AAA terbaru"
+                      : "Storage 1TB penuh dengan pilihan game bola, aksi, dan co-op"}
+                  </Text>
+                </View>
               </View>
             </View>
           </View>
 
           <View style={styles.sectionCard}>
-            <View style={styles.sectionHeaderRow}>
-              <View style={styles.sectionAccentBar} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.sectionTitle}>Syarat & Ketentuan Sewa</Text>
-                <Text style={styles.sectionSubtitle}>
-                  Aturan sewa demi keamanan dan kenyamanan bersama
-                </Text>
-              </View>
+            <Text style={styles.sectionTitle}>Syarat & Ketentuan Sewa</Text>
+            <Text style={styles.sectionSubtitle}>
+              Ketentuan ringkas demi kenyamanan bersama
+            </Text>
+
+            <View style={styles.checkList}>
+              {SYARAT_SEWA.map((item, idx) => (
+                <View key={idx} style={styles.checkRow}>
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={20}
+                    color="#10B981"
+                  />
+                  <Text style={styles.checkText}>{item}</Text>
+                </View>
+              ))}
             </View>
-
-            <View style={styles.syaratList}>
-              <View style={styles.syaratItem}>
-                <Text style={styles.syaratNumber}>1</Text>
-                <Text style={styles.syaratText}>
-                  <Text style={styles.syaratBold}>Jaminan Identitas: </Text>
-                  Wajib menunjukkan & menyerahkan KTP atau KTM asli yang masih
-                  aktif selama masa sewa sebagai jaminan.
-                </Text>
-              </View>
-
-              <View style={styles.syaratItem}>
-                <Text style={styles.syaratNumber}>2</Text>
-                <Text style={styles.syaratText}>
-                  <Text style={styles.syaratBold}>
-                    Garansi Tukar Unit 24 Jam:{" "}
-                  </Text>
-                  Jika terjadi kendala teknis atau gangguan fungsi stik/konsol,
-                  kami siap tukar unit secara gratis dan cepat.
-                </Text>
-              </View>
-
-              <View style={styles.syaratItem}>
-                <Text style={styles.syaratNumber}>3</Text>
-                <Text style={styles.syaratText}>
-                  <Text style={styles.syaratBold}>Bebas Request Game: </Text>
-                  Pelanggan bebas menentukan pilihan judul game favorit saat
-                  konfirmasi pemesanan sebelum unit dikirim / diambil.
-                </Text>
-              </View>
-
-              <View style={styles.syaratItem}>
-                <Text style={styles.syaratNumber}>4</Text>
-                <Text style={styles.syaratText}>
-                  <Text style={styles.syaratBold}>Durasi & Pengembalian: </Text>
-                  Unit wajib dikembalikan tepat waktu sesuai durasi sewa (
-                  {paket.durasi}) sejak unit diterima.
-                </Text>
-              </View>
-
-              <View style={styles.syaratItem}>
-                <Text style={styles.syaratNumber}>5</Text>
-                <Text style={styles.syaratText}>
-                  <Text style={styles.syaratBold}>Perawatan Unit: </Text>
-                  Unit untuk pemakaian pribadi, dilarang membongkar segel konsol
-                  atau memindahtangankan unit ke pihak lain.
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          <View
-            style={[
-              styles.actionsContainer,
-              isDesktop ? styles.actionsRowDesktop : styles.actionsRowMobile,
-            ]}
-          >
-            <TouchableOpacity
-              style={styles.secondaryButton}
-              onPress={handleKembali}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.secondaryButtonText}>Kembali</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={handlePilihPaket}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.primaryButtonText}>
-                Pilih & Pesan Paket Ini
-              </Text>
-            </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+
+      <View style={[styles.stickyBar, { paddingBottom: bottomBarPadding }]}>
+        <View style={styles.stickyInner}>
+          <View style={styles.stickyPriceCol}>
+            <Text style={styles.stickyLabel}>Mulai dari</Text>
+            <View style={styles.stickyPriceRow}>
+              <Text style={styles.stickyPrice}>{formatRupiah(paket.harga)}</Text>
+              <Text style={styles.stickyDuration}> / {paket.durasi}</Text>
+            </View>
+          </View>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.stickyCtaButton,
+              pressed && styles.pressedScale,
+            ]}
+            onPress={handlePilihPaket}
+          >
+            <Text style={styles.stickyCtaText}>Pesan Paket Ini</Text>
+          </Pressable>
+        </View>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  root: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#F4F6F9",
+  },
+  scrollView: {
+    flex: 1,
   },
   scrollContent: {
-    paddingVertical: 20,
     paddingHorizontal: 16,
+    paddingTop: 16,
+    alignItems: "center",
   },
-  containerWrapper: {
-    maxWidth: 680,
+  container: {
     width: "100%",
-    alignSelf: "center",
-    gap: 16,
+    maxWidth: 680,
+    gap: 14,
   },
-  mainCard: {
+  heroCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
-    padding: 24,
     borderWidth: 1,
     borderColor: "#E2E8F0",
-    shadowColor: "#0071DC",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 3,
+    overflow: "hidden",
   },
-  badgesRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+  visualBanner: {
+    height: 156,
+    position: "relative",
     alignItems: "center",
-    gap: 8,
-    marginBottom: 14,
+    justifyContent: "center",
+    overflow: "hidden",
   },
-  badgeKonsol: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 8,
+  bannerPS5: {
+    backgroundColor: "#0F172A",
   },
-  badgePS4: {
-    backgroundColor: "#EBF3FC",
+  bannerPS4: {
+    backgroundColor: "#1E3A8A",
   },
-  badgePS5: {
-    backgroundColor: "#0071DC",
+  bannerBgIcon: {
+    position: "absolute",
+    right: -12,
+    bottom: -18,
   },
-  badgeKonsolText: {
+  bannerCenter: {
+    alignItems: "center",
+    gap: 6,
+  },
+  bannerConsoleLabel: {
+    color: "#E0F2FE",
     fontSize: 12,
     fontWeight: "800",
-    letterSpacing: 0.5,
+    letterSpacing: 1.5,
   },
-  textPS4: {
-    color: "#0071DC",
+  bannerTopBadges: {
+    position: "absolute",
+    top: 12,
+    left: 12,
+    flexDirection: "row",
+    gap: 8,
   },
-  textPS5: {
-    color: "#FFFFFF",
-  },
-  badgeDurasi: {
-    backgroundColor: "#F1F5F9",
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-  },
-  badgeDurasiText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#475569",
-  },
-  badgePopuler: {
-    backgroundColor: "#FEF2F2",
+  consoleBadge: {
+    borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#FECACA",
   },
-  badgePopulerText: {
-    fontSize: 12,
+  consoleBadgePS5: {
+    backgroundColor: "#0194F3",
+  },
+  consoleBadgePS4: {
+    backgroundColor: "#FCE7F3",
+  },
+  consoleBadgeText: {
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  consoleBadgeTextPS5: {
+    color: "#FFFFFF",
+  },
+  consoleBadgeTextPS4: {
+    color: "#BE185D",
+  },
+  durationBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "#0071DC",
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  durationBadgeText: {
+    color: "#FFFFFF",
+    fontSize: 11,
     fontWeight: "700",
-    color: "#DC2626",
   },
-  namaPaket: {
-    fontSize: 24,
+  popularBadge: {
+    position: "absolute",
+    bottom: 12,
+    right: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "#FF5E1F",
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  popularBadgeText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  heroBody: {
+    padding: 16,
+  },
+  packageTitle: {
+    fontSize: 20,
     fontWeight: "800",
     color: "#0F172A",
-    lineHeight: 32,
-    marginBottom: 16,
+    marginBottom: 6,
   },
-  priceContainer: {
-    backgroundColor: "#F0F7FF",
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#BAE6FD",
-  },
-  priceRow: {
+  ratingRow: {
     flexDirection: "row",
-    alignItems: "baseline",
-    marginBottom: 4,
+    alignItems: "center",
+    marginBottom: 12,
   },
-  hargaText: {
-    fontSize: 28,
-    fontWeight: "900",
-    color: "#0071DC",
-  },
-  durasiText: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#64748B",
+  ratingScore: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: "#0194F3",
     marginLeft: 4,
   },
-  priceNote: {
+  ratingSub: {
     fontSize: 12,
-    color: "#0284C7",
-    fontWeight: "500",
+    color: "#64748B",
+    fontWeight: "600",
+  },
+  priceNoteBox: {
+    backgroundColor: "#EFF6FF",
+    borderWidth: 1,
+    borderColor: "#BFDBFE",
+    borderRadius: 10,
+    padding: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  priceNoteText: {
+    flex: 1,
+    fontSize: 12,
+    color: "#334155",
+    lineHeight: 17,
+    fontWeight: "600",
   },
   sectionCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
-    padding: 20,
+    padding: 16,
     borderWidth: 1,
     borderColor: "#E2E8F0",
-    shadowColor: "#0F172A",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  sectionHeaderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginBottom: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
-  },
-  sectionAccentBar: {
-    width: 4,
-    height: 36,
-    borderRadius: 2,
-    backgroundColor: "#0071DC",
   },
   sectionTitle: {
-    fontSize: 17,
-    fontWeight: "700",
+    fontSize: 16,
+    fontWeight: "800",
     color: "#0F172A",
   },
   sectionSubtitle: {
     fontSize: 12,
     color: "#64748B",
     marginTop: 2,
+    marginBottom: 14,
   },
-  fiturList: {
+  checkList: {
     gap: 10,
   },
-  fiturRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F8FAFC",
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#F1F5F9",
-  },
-  checkCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: "#EBF3FC",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 10,
-  },
-  checkIcon: {
-    color: "#0071DC",
-    fontSize: 13,
-    fontWeight: "900",
-  },
-  fiturText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#1E293B",
-    flex: 1,
-  },
-  specGrid: {
-    gap: 12,
-  },
-  specItem: {
-    backgroundColor: "#F8FAFC",
-    padding: 12,
-    borderRadius: 10,
-    borderLeftWidth: 3,
-    borderLeftColor: "#0071DC",
-  },
-  specLabel: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#0071DC",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-    marginBottom: 4,
-  },
-  specValue: {
-    fontSize: 13,
-    color: "#334155",
-    lineHeight: 19,
-    fontWeight: "500",
-  },
-  syaratList: {
-    gap: 12,
-  },
-  syaratItem: {
+  checkRow: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 10,
   },
-  syaratNumber: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: "#0071DC",
-    color: "#FFFFFF",
-    fontSize: 11,
-    fontWeight: "800",
-    textAlign: "center",
-    lineHeight: 22,
-    marginTop: 1,
-  },
-  syaratText: {
+  checkText: {
     flex: 1,
     fontSize: 13,
-    color: "#475569",
-    lineHeight: 20,
-  },
-  syaratBold: {
-    fontWeight: "700",
     color: "#0F172A",
+    lineHeight: 19,
+    fontWeight: "600",
   },
-  actionsContainer: {
+  specList: {
+    gap: 10,
+  },
+  specCard: {
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: 12,
-    marginTop: 8,
-    marginBottom: 24,
+    backgroundColor: "#F4F6F9",
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
   },
-  actionsRowDesktop: {
+  specIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: "#EFF6FF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  specBody: {
+    flex: 1,
+  },
+  specLabel: {
+    fontSize: 12,
+    fontWeight: "800",
+    color: "#0F172A",
+    marginBottom: 2,
+  },
+  specValue: {
+    fontSize: 12,
+    color: "#64748B",
+    lineHeight: 17,
+  },
+  stickyBar: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "#FFFFFF",
+    borderTopWidth: 1,
+    borderTopColor: "#E2E8F0",
+    paddingTop: 12,
+    paddingHorizontal: 16,
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+  stickyInner: {
+    width: "100%",
+    maxWidth: 680,
+    alignSelf: "center",
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
   },
-  actionsRowMobile: {
-    flexDirection: "column",
-  },
-  secondaryButton: {
+  stickyPriceCol: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1.5,
-    borderColor: "#0071DC",
-    paddingVertical: 14,
+  },
+  stickyLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#64748B",
+  },
+  stickyPriceRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    flexWrap: "wrap",
+  },
+  stickyPrice: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#FF5E1F",
+  },
+  stickyDuration: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#64748B",
+  },
+  stickyCtaButton: {
+    backgroundColor: "#0194F3",
+    borderRadius: 12,
+    minHeight: 46,
     paddingHorizontal: 20,
-    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
-  secondaryButtonText: {
-    color: "#0071DC",
-    fontSize: 15,
-    fontWeight: "700",
-  },
-  primaryButton: {
-    flex: 1,
-    backgroundColor: "#0071DC",
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#0071DC",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  primaryButtonText: {
+  stickyCtaText: {
     color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "700",
+    fontSize: 14,
+    fontWeight: "800",
   },
-  notFoundContainer: {
+  notFoundScreen: {
     flex: 1,
-    alignItems: "center",
+    backgroundColor: "#F4F6F9",
     justifyContent: "center",
-    padding: 24,
+    alignItems: "center",
+    padding: 20,
   },
   notFoundCard: {
-    maxWidth: 480,
     width: "100%",
+    maxWidth: 380,
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
-    padding: 28,
+    padding: 22,
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#E2E8F0",
   },
-  notFoundIconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "#EBF3FC",
+  notFoundIconCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 999,
+    backgroundColor: "#FEF2F2",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 16,
-  },
-  notFoundIconText: {
-    fontSize: 28,
-    fontWeight: "900",
-    color: "#0071DC",
+    marginBottom: 12,
   },
   notFoundTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "800",
     color: "#0F172A",
-    marginBottom: 8,
+    marginBottom: 6,
   },
   notFoundText: {
-    fontSize: 14,
+    fontSize: 13,
     color: "#64748B",
     textAlign: "center",
-    lineHeight: 22,
-    marginBottom: 24,
+    lineHeight: 19,
+    marginBottom: 18,
+  },
+  notFoundButton: {
+    width: "100%",
+    backgroundColor: "#0194F3",
+    borderRadius: 12,
+    minHeight: 46,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  notFoundButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  pressedScale: {
+    opacity: 0.85,
+    transform: [{ scale: 0.98 }],
   },
 });

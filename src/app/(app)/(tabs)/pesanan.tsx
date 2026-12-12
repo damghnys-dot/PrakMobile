@@ -1,17 +1,19 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Pressable,
   RefreshControl,
-  SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../../context/AuthContext";
+import { cancelBookingNotifications } from "../../../services/bookingNotificationService";
 import {
   completeBookingById,
   deleteBookingById,
@@ -21,7 +23,6 @@ import {
   addBookingReminderToCalendar,
   CalendarReminderResult,
 } from "../../../services/calendarService";
-import { cancelBookingNotifications } from "../../../services/bookingNotificationService";
 import { Booking } from "../../../types/booking";
 
 type FilterTab = "semua" | "aktif" | "selesai";
@@ -52,16 +53,17 @@ const formatTanggalCreatedAt = (isoString: string): string => {
 const getServiceCategoryLabel = (paketNama: string): string => {
   const upper = paketNama.toUpperCase();
   if (upper.includes("PS5")) {
-    return "TRIO PLAYSTATION - RENTAL PS5";
+    return "RENTAL PLAYSTATION 5";
   }
   if (upper.includes("PS4")) {
-    return "TRIO PLAYSTATION - RENTAL PS4";
+    return "RENTAL PLAYSTATION 4";
   }
-  return "TRIO PLAYSTATION - LAYANAN RENTAL";
+  return "TRIO PLAYSTATION RENTAL";
 };
 
 export default function PesananScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
 
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -249,6 +251,7 @@ export default function PesananScreen() {
         .length,
     [bookings],
   );
+
   const countSelesai = useMemo(
     () =>
       bookings.filter((item) => item.status.trim().toLowerCase() === "selesai")
@@ -257,41 +260,50 @@ export default function PesananScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" />
+    <View style={styles.root}>
+      <StatusBar style="light" />
 
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(insets.bottom + 24, 36) },
+        ]}
         showsVerticalScrollIndicator={false}
+        bounces={true}
+        overScrollMode="never"
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={() => loadBookings(true)}
-            colors={["#0071DC"]}
-            tintColor="#0071DC"
+            colors={["#0194F3"]}
+            tintColor="#0194F3"
           />
         }
       >
         <View style={styles.container}>
-          <View style={styles.topBar}>
-            <View style={styles.topBarText}>
+          <View style={styles.topRow}>
+            <View style={styles.topTextCol}>
               <Text style={styles.pageTitle}>Riwayat Pemesanan</Text>
               <Text style={styles.pageSubtitle}>
-                Tarik ke bawah atau tekan Segarkan untuk memperbarui data cloud.
+                Tarik ke bawah untuk menyegarkan status terbaru.
               </Text>
             </View>
-            <TouchableOpacity
-              style={styles.refreshButton}
+            <Pressable
+              style={({ pressed }) => [
+                styles.refreshPill,
+                pressed && styles.pressed,
+              ]}
               onPress={() => loadBookings(false)}
               disabled={isLoadingBookings || isRefreshing}
-              activeOpacity={0.8}
+              hitSlop={6}
             >
-              <Text style={styles.refreshButtonText}>Segarkan</Text>
-            </TouchableOpacity>
+              <Ionicons name="refresh-outline" size={16} color="#0194F3" />
+              <Text style={styles.refreshPillText}>Segarkan</Text>
+            </Pressable>
           </View>
 
-          <View style={styles.filterBar}>
+          <View style={styles.filterPillsRow}>
             {(
               [
                 { key: "semua", label: `Semua (${bookings.length})` },
@@ -301,32 +313,35 @@ export default function PesananScreen() {
             ).map((tab) => {
               const isSelected = activeFilter === tab.key;
               return (
-                <TouchableOpacity
+                <Pressable
                   key={tab.key}
-                  style={[
-                    styles.filterTab,
-                    isSelected && styles.filterTabActive,
+                  style={({ pressed }) => [
+                    styles.filterPill,
+                    isSelected && styles.filterPillActive,
+                    pressed && styles.pressed,
                   ]}
                   onPress={() => setActiveFilter(tab.key)}
-                  activeOpacity={0.85}
                 >
                   <Text
                     style={[
-                      styles.filterTabText,
-                      isSelected && styles.filterTabTextActive,
+                      styles.filterPillText,
+                      isSelected && styles.filterPillTextActive,
                     ]}
                   >
                     {tab.label}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </View>
 
           {bookingActionError && (
             <View style={styles.errorBanner}>
-              <Text style={styles.errorBannerTitle}>Aksi Gagal</Text>
-              <Text style={styles.errorBannerText}>{bookingActionError}</Text>
+              <Ionicons name="alert-circle" size={18} color="#DC2626" />
+              <View style={styles.bannerTextCol}>
+                <Text style={styles.errorBannerTitle}>Aksi Gagal</Text>
+                <Text style={styles.errorBannerText}>{bookingActionError}</Text>
+              </View>
             </View>
           )}
 
@@ -338,48 +353,62 @@ export default function PesananScreen() {
                   : styles.errorBanner
               }
             >
-              <Text
-                style={
-                  calendarFeedback.success
-                    ? styles.successBannerTitle
-                    : styles.errorBannerTitle
+              <Ionicons
+                name={
+                  calendarFeedback.success ? "checkmark-circle" : "alert-circle"
                 }
-              >
-                {calendarFeedback.success
-                  ? "Pengingat Kalender Tersimpan"
-                  : "Pengingat Kalender Gagal"}
-              </Text>
-              <Text
-                style={
-                  calendarFeedback.success
-                    ? styles.successBannerText
-                    : styles.errorBannerText
-                }
-              >
-                {calendarFeedback.message}
-              </Text>
+                size={18}
+                color={calendarFeedback.success ? "#15803D" : "#DC2626"}
+              />
+              <View style={styles.bannerTextCol}>
+                <Text
+                  style={
+                    calendarFeedback.success
+                      ? styles.successBannerTitle
+                      : styles.errorBannerTitle
+                  }
+                >
+                  {calendarFeedback.success
+                    ? "Pengingat Kalender Tersimpan"
+                    : "Pengingat Kalender Gagal"}
+                </Text>
+                <Text
+                  style={
+                    calendarFeedback.success
+                      ? styles.successBannerText
+                      : styles.errorBannerText
+                  }
+                >
+                  {calendarFeedback.message}
+                </Text>
+              </View>
             </View>
           )}
 
           {isLoadingBookings ? (
             <View style={styles.centerBox}>
-              <ActivityIndicator size="large" color="#0071DC" />
+              <ActivityIndicator size="large" color="#0194F3" />
               <Text style={styles.loadingText}>Memuat pesanan Anda...</Text>
             </View>
           ) : bookingsError ? (
-            <View style={styles.errorBanner}>
+            <View style={styles.errorCard}>
               <Text style={styles.errorBannerTitle}>Gagal Memuat Pesanan</Text>
               <Text style={styles.errorBannerText}>{bookingsError}</Text>
-              <TouchableOpacity
-                style={styles.retryButton}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.retryButton,
+                  pressed && styles.pressedScale,
+                ]}
                 onPress={() => loadBookings(false)}
-                activeOpacity={0.85}
               >
                 <Text style={styles.retryButtonText}>Coba Lagi</Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           ) : filteredBookings.length === 0 ? (
             <View style={styles.emptyCard}>
+              <View style={styles.emptyIconCircle}>
+                <Ionicons name="receipt-outline" size={28} color="#0194F3" />
+              </View>
               <Text style={styles.emptyTitle}>
                 {activeFilter === "semua"
                   ? "Belum Ada Pesanan"
@@ -388,15 +417,17 @@ export default function PesananScreen() {
               <Text style={styles.emptySubtitle}>
                 {activeFilter === "semua"
                   ? "Mulai sewa konsol PlayStation favorit Anda sekarang, dan riwayat pemesanan akan tampil otomatis di sini."
-                  : "Ubah filter tab di atas atau buat pesanan baru di halaman Beranda."}
+                  : "Pilih tab filter lain atau buat pesanan baru melalui halaman Beranda."}
               </Text>
-              <TouchableOpacity
-                style={styles.emptyCtaButton}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.emptyCtaButton,
+                  pressed && styles.pressedScale,
+                ]}
                 onPress={() => router.replace("/(app)/(tabs)")}
-                activeOpacity={0.85}
               >
                 <Text style={styles.emptyCtaText}>Mulai Sewa PS</Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
           ) : (
             <View style={styles.cardsList}>
@@ -407,25 +438,58 @@ export default function PesananScreen() {
 
                 return (
                   <View key={booking.id} style={styles.orderCard}>
-                    <View style={styles.accentStrip}>
-                      <Text style={styles.accentStripText}>
-                        {getServiceCategoryLabel(booking.paket_nama)}
-                      </Text>
+                    <View style={styles.cardTopHeader}>
+                      <View style={styles.serviceTagRow}>
+                        <Ionicons
+                          name="game-controller"
+                          size={14}
+                          color="#0194F3"
+                        />
+                        <Text style={styles.serviceTagText}>
+                          {getServiceCategoryLabel(booking.paket_nama)}
+                        </Text>
+                      </View>
+
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          isSelesai
+                            ? styles.statusBadgeDone
+                            : styles.statusBadgeActive,
+                        ]}
+                      >
+                        <View
+                          style={[
+                            styles.statusDot,
+                            isSelesai
+                              ? styles.statusDotDone
+                              : styles.statusDotActive,
+                          ]}
+                        />
+                        <Text
+                          style={[
+                            styles.statusBadgeText,
+                            isSelesai
+                              ? styles.statusBadgeTextDone
+                              : styles.statusBadgeTextActive,
+                          ]}
+                        >
+                          {formatStatusLabel(booking.status)}
+                        </Text>
+                      </View>
                     </View>
 
-                    <View style={styles.orderCardBody}>
-                      <Text style={styles.paketTitle}>
-                        {booking.paket_nama}
-                      </Text>
+                    <View style={styles.orderBody}>
+                      <Text style={styles.paketTitle}>{booking.paket_nama}</Text>
 
                       <View style={styles.metaGrid}>
-                        <View style={styles.metaColumn}>
+                        <View style={styles.metaCol}>
                           <Text style={styles.metaLabel}>Durasi Sewa</Text>
                           <Text style={styles.metaValue}>
                             {booking.durasi_hari} Hari
                           </Text>
                         </View>
-                        <View style={styles.metaColumn}>
+                        <View style={styles.metaColRight}>
                           <Text style={styles.metaLabel}>Total Harga</Text>
                           <Text style={styles.priceValue}>
                             {formatRupiah(booking.total_harga)}
@@ -433,96 +497,92 @@ export default function PesananScreen() {
                         </View>
                       </View>
 
-                      <Text style={styles.createdAtText}>
-                        Dibuat: {formatTanggalCreatedAt(booking.created_at)}
-                      </Text>
-
-                      <View style={styles.statusRow}>
-                        <View
-                          style={[
-                            styles.statusDot,
-                            isSelesai
-                              ? styles.statusDotCompleted
-                              : styles.statusDotActive,
-                          ]}
+                      <View style={styles.dateRow}>
+                        <Ionicons
+                          name="time-outline"
+                          size={14}
+                          color="#64748B"
                         />
-                        <Text
-                          style={[
-                            styles.statusLabel,
-                            isSelesai
-                              ? styles.statusLabelCompleted
-                              : styles.statusLabelActive,
-                          ]}
-                        >
-                          {formatStatusLabel(booking.status)}
+                        <Text style={styles.createdAtText}>
+                          Dibuat: {formatTanggalCreatedAt(booking.created_at)}
                         </Text>
                       </View>
 
                       {isAktif ? (
-                        <View style={styles.actionsWrapper}>
-                          <View style={styles.primaryActionsRow}>
-                            <TouchableOpacity
-                              style={[
-                                styles.outlineBlueButton,
-                                calendarLoadingId === booking.id &&
-                                  styles.buttonDisabled,
-                              ]}
-                              onPress={() => handleAddCalendarReminder(booking)}
-                              disabled={calendarLoadingId !== null}
-                              activeOpacity={0.85}
-                            >
-                              {calendarLoadingId === booking.id ? (
-                                <ActivityIndicator
-                                  size="small"
-                                  color="#0071DC"
-                                />
-                              ) : (
-                                <Text style={styles.outlineBlueButtonText}>
-                                  Ingatkan Kalender
-                                </Text>
-                              )}
-                            </TouchableOpacity>
-
-                            <TouchableOpacity
-                              style={styles.solidBlueButton}
-                              onPress={() => handleCompleteBooking(booking.id)}
-                              activeOpacity={0.85}
-                            >
-                              <Text style={styles.solidBlueButtonText}>
-                                Tandai Selesai
-                              </Text>
-                            </TouchableOpacity>
-                          </View>
-
-                          <TouchableOpacity
-                            style={styles.cancelLinkButton}
-                            onPress={() => handleCancelBooking(booking.id)}
-                            activeOpacity={0.8}
+                        <View style={styles.activeActionsContainer}>
+                          <Pressable
+                            style={({ pressed }) => [
+                              styles.calendarSoftBtn,
+                              calendarLoadingId === booking.id &&
+                                styles.disabledBtn,
+                              pressed && styles.pressed,
+                            ]}
+                            onPress={() => handleAddCalendarReminder(booking)}
+                            disabled={calendarLoadingId !== null}
                           >
-                            <Text style={styles.cancelLinkText}>Batalkan</Text>
-                          </TouchableOpacity>
+                            {calendarLoadingId === booking.id ? (
+                              <ActivityIndicator size="small" color="#0194F3" />
+                            ) : (
+                              <>
+                                <Ionicons
+                                  name="calendar-outline"
+                                  size={16}
+                                  color="#0194F3"
+                                />
+                                <Text style={styles.calendarSoftBtnText}>
+                                  Ingatkan di Kalender
+                                </Text>
+                              </>
+                            )}
+                          </Pressable>
+
+                          <View style={styles.actionRow}>
+                            <Pressable
+                              style={({ pressed }) => [
+                                styles.cancelOutlineBtn,
+                                pressed && styles.pressed,
+                              ]}
+                              onPress={() => handleCancelBooking(booking.id)}
+                            >
+                              <Text style={styles.cancelOutlineText}>
+                                Batalkan
+                              </Text>
+                            </Pressable>
+
+                            <Pressable
+                              style={({ pressed }) => [
+                                styles.solidBlueBtn,
+                                pressed && styles.pressedScale,
+                              ]}
+                              onPress={() => handleCompleteBooking(booking.id)}
+                            >
+                              <Text style={styles.solidBlueText}>Selesai</Text>
+                            </Pressable>
+                          </View>
                         </View>
                       ) : (
-                        <View style={styles.primaryActionsRow}>
-                          <TouchableOpacity
-                            style={styles.outlineDangerButton}
+                        <View style={styles.actionRow}>
+                          <Pressable
+                            style={({ pressed }) => [
+                              styles.cancelOutlineBtn,
+                              pressed && styles.pressed,
+                            ]}
                             onPress={() => handleCancelBooking(booking.id)}
-                            activeOpacity={0.85}
                           >
-                            <Text style={styles.outlineDangerButtonText}>
+                            <Text style={styles.cancelOutlineText}>
                               Hapus Riwayat
                             </Text>
-                          </TouchableOpacity>
+                          </Pressable>
 
-                          <TouchableOpacity
-                            style={styles.solidBlueButton}
+                          <Pressable
+                            style={({ pressed }) => [
+                              styles.solidBlueBtn,
+                              pressed && styles.pressedScale,
+                            ]}
                             onPress={() => router.replace("/(app)/(tabs)")}
-                            activeOpacity={0.85}
                           >
-                            <Text style={styles.solidBlueButtonText}>
-                              Pesan Lagi
-                            </Text>
-                          </TouchableOpacity>
+                            <Text style={styles.solidBlueText}>Pesan Lagi</Text>
+                          </Pressable>
                         </View>
                       )}
                     </View>
@@ -533,12 +593,12 @@ export default function PesananScreen() {
           )}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  root: {
     flex: 1,
     backgroundColor: "#F4F6F9",
   },
@@ -547,74 +607,75 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 16,
-    paddingVertical: 18,
-    paddingBottom: 36,
+    paddingTop: 16,
     alignItems: "center",
   },
   container: {
     width: "100%",
     maxWidth: 680,
   },
-  topBar: {
+  topRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    gap: 12,
+    alignItems: "center",
+    gap: 10,
     marginBottom: 14,
   },
-  topBarText: {
+  topTextCol: {
     flex: 1,
   },
   pageTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: "800",
     color: "#0F172A",
   },
   pageSubtitle: {
     fontSize: 12,
     color: "#64748B",
-    marginTop: 3,
-    lineHeight: 18,
+    marginTop: 2,
   },
-  refreshButton: {
+  refreshPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#BFDBFE",
+    borderRadius: 999,
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
+    minHeight: 40,
   },
-  refreshButtonText: {
-    color: "#0071DC",
+  refreshPillText: {
+    color: "#0194F3",
     fontSize: 12,
     fontWeight: "700",
   },
-  filterBar: {
+  filterPillsRow: {
     flexDirection: "row",
+    gap: 8,
+    marginBottom: 16,
+  },
+  filterPill: {
+    flex: 1,
     backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    padding: 4,
     borderWidth: 1,
     borderColor: "#E2E8F0",
-    marginBottom: 16,
-    gap: 4,
-  },
-  filterTab: {
-    flex: 1,
-    paddingVertical: 9,
-    borderRadius: 9,
+    borderRadius: 999,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: 8,
   },
-  filterTabActive: {
-    backgroundColor: "#0071DC",
+  filterPillActive: {
+    backgroundColor: "#0194F3",
+    borderColor: "#0194F3",
   },
-  filterTabText: {
+  filterPillText: {
     fontSize: 12,
     fontWeight: "700",
     color: "#475569",
   },
-  filterTabTextActive: {
+  filterPillTextActive: {
     color: "#FFFFFF",
   },
   errorBanner: {
@@ -622,62 +683,79 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#FECACA",
     borderRadius: 12,
-    padding: 14,
+    padding: 12,
     marginBottom: 14,
-  },
-  errorBannerTitle: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: "#991B1B",
-    marginBottom: 3,
-  },
-  errorBannerText: {
-    fontSize: 13,
-    color: "#B91C1C",
-    lineHeight: 18,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
   },
   successBanner: {
     backgroundColor: "#ECFDF5",
     borderWidth: 1,
     borderColor: "#A7F3D0",
     borderRadius: 12,
-    padding: 14,
+    padding: 12,
     marginBottom: 14,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+  },
+  bannerTextCol: {
+    flex: 1,
+  },
+  errorBannerTitle: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: "#991B1B",
+    marginBottom: 2,
+  },
+  errorBannerText: {
+    fontSize: 12,
+    color: "#B91C1C",
+    lineHeight: 17,
   },
   successBannerTitle: {
     fontSize: 13,
     fontWeight: "800",
     color: "#065F46",
-    marginBottom: 3,
+    marginBottom: 2,
   },
   successBannerText: {
-    fontSize: 13,
+    fontSize: 12,
     color: "#047857",
-    lineHeight: 18,
+    lineHeight: 17,
+  },
+  errorCard: {
+    backgroundColor: "#FEF2F2",
+    borderWidth: 1,
+    borderColor: "#FECACA",
+    borderRadius: 14,
+    padding: 16,
   },
   retryButton: {
-    marginTop: 10,
+    marginTop: 12,
     alignSelf: "flex-start",
     backgroundColor: "#DC2626",
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 10,
+    minHeight: 44,
+    paddingHorizontal: 18,
+    alignItems: "center",
+    justifyContent: "center",
   },
   retryButtonText: {
     color: "#FFFFFF",
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "700",
   },
   centerBox: {
     paddingVertical: 48,
     alignItems: "center",
-    justifyContent: "center",
   },
   loadingText: {
     marginTop: 12,
     fontSize: 13,
     fontWeight: "600",
-    color: "#475569",
+    color: "#64748B",
   },
   emptyCard: {
     backgroundColor: "#FFFFFF",
@@ -686,6 +764,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E2E8F0",
     alignItems: "center",
+  },
+  emptyIconCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 999,
+    backgroundColor: "#EFF6FF",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
   },
   emptyTitle: {
     fontSize: 16,
@@ -701,10 +788,12 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   emptyCtaButton: {
-    backgroundColor: "#0071DC",
+    backgroundColor: "#0194F3",
+    borderRadius: 12,
+    minHeight: 46,
     paddingHorizontal: 22,
-    paddingVertical: 12,
-    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
   },
   emptyCtaText: {
     color: "#FFFFFF",
@@ -716,48 +805,94 @@ const styles = StyleSheet.create({
   },
   orderCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: "#E2E8F0",
     overflow: "hidden",
-    shadowColor: "#003087",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
   },
-  accentStrip: {
-    backgroundColor: "#0071DC",
+  cardTopHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingVertical: 11,
+    backgroundColor: "#F8FAFC",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+    gap: 8,
   },
-  accentStripText: {
-    color: "#FFFFFF",
-    fontSize: 10,
+  serviceTagRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    flex: 1,
+  },
+  serviceTagText: {
+    fontSize: 11,
     fontWeight: "800",
-    letterSpacing: 0.8,
+    color: "#0071DC",
+    letterSpacing: 0.5,
   },
-  orderCardBody: {
-    padding: 15,
+  statusBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  statusBadgeActive: {
+    backgroundColor: "#DCFCE7",
+  },
+  statusBadgeDone: {
+    backgroundColor: "#F1F5F9",
+  },
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 999,
+  },
+  statusDotActive: {
+    backgroundColor: "#15803D",
+  },
+  statusDotDone: {
+    backgroundColor: "#64748B",
+  },
+  statusBadgeText: {
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  statusBadgeTextActive: {
+    color: "#15803D",
+  },
+  statusBadgeTextDone: {
+    color: "#475569",
+  },
+  orderBody: {
+    padding: 14,
   },
   paketTitle: {
     fontSize: 16,
     fontWeight: "800",
     color: "#0F172A",
-    marginBottom: 12,
+    marginBottom: 10,
   },
   metaGrid: {
     flexDirection: "row",
     justifyContent: "space-between",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#F4F6F9",
     borderRadius: 10,
     padding: 10,
     borderWidth: 1,
     borderColor: "#E2E8F0",
     marginBottom: 10,
   },
-  metaColumn: {
+  metaCol: {
     flex: 1,
+  },
+  metaColRight: {
+    flex: 1,
+    alignItems: "flex-end",
   },
   metaLabel: {
     fontSize: 11,
@@ -771,103 +906,80 @@ const styles = StyleSheet.create({
     color: "#0F172A",
   },
   priceValue: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "800",
-    color: "#0071DC",
+    color: "#FF5E1F",
+  },
+  dateRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginBottom: 14,
   },
   createdAtText: {
     fontSize: 12,
     color: "#64748B",
-    marginBottom: 10,
+    fontWeight: "500",
   },
-  statusRow: {
+  activeActionsContainer: {
+    gap: 8,
+  },
+  calendarSoftBtn: {
+    backgroundColor: "#EFF6FF",
+    borderWidth: 1,
+    borderColor: "#BFDBFE",
+    borderRadius: 10,
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 7,
-    marginBottom: 14,
   },
-  statusDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 999,
-  },
-  statusDotActive: {
-    backgroundColor: "#0071DC",
-  },
-  statusDotCompleted: {
-    backgroundColor: "#16A34A",
-  },
-  statusLabel: {
+  calendarSoftBtnText: {
+    color: "#0194F3",
     fontSize: 13,
     fontWeight: "700",
   },
-  statusLabelActive: {
-    color: "#0071DC",
-  },
-  statusLabelCompleted: {
-    color: "#15803D",
-  },
-  actionsWrapper: {
+  actionRow: {
+    flexDirection: "row",
     gap: 8,
   },
-  primaryActionsRow: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  outlineBlueButton: {
+  cancelOutlineBtn: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1.5,
-    borderColor: "#0071DC",
-    borderRadius: 9,
-    paddingVertical: 11,
+    backgroundColor: "#FEF2F2",
+    borderWidth: 1,
+    borderColor: "#FECACA",
+    borderRadius: 10,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
   },
-  outlineBlueButtonText: {
-    color: "#0071DC",
-    fontSize: 13,
-    fontWeight: "800",
-  },
-  outlineDangerButton: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1.5,
-    borderColor: "#FCA5A5",
-    borderRadius: 9,
-    paddingVertical: 11,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  outlineDangerButtonText: {
+  cancelOutlineText: {
     color: "#DC2626",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
-  solidBlueButton: {
+  solidBlueBtn: {
     flex: 1,
-    backgroundColor: "#0071DC",
-    borderRadius: 9,
-    paddingVertical: 11,
+    backgroundColor: "#0194F3",
+    borderRadius: 10,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
   },
-  solidBlueButtonText: {
+  solidBlueText: {
     color: "#FFFFFF",
     fontSize: 13,
     fontWeight: "800",
   },
-  buttonDisabled: {
+  disabledBtn: {
     opacity: 0.7,
   },
-  cancelLinkButton: {
-    alignSelf: "flex-start",
-    paddingVertical: 4,
-    paddingHorizontal: 2,
+  pressed: {
+    opacity: 0.75,
   },
-  cancelLinkText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#DC2626",
+  pressedScale: {
+    opacity: 0.85,
+    transform: [{ scale: 0.98 }],
   },
 });

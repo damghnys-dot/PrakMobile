@@ -1,13 +1,14 @@
+import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { parseDurasiHari } from "../services/bookingService";
@@ -20,13 +21,60 @@ import { formatTanggalIndonesia } from "../utils/rentalDate";
 import DateRangeCalendarModal, {
   addDays,
   calculateDurationDays,
-  formatShortDateWithYear,
   startOfDay,
 } from "./DateRangeCalendarModal";
+
+const BULAN_SINGKAT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+];
+
+const formatCompactDate = (date: Date): string => {
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = BULAN_SINGKAT[date.getMonth()];
+  return `${day} ${month} ${date.getFullYear()}`;
+};
 
 const getDailyRate = (paket: PaketRental): number => {
   const paketDays = parseDurasiHari(paket.durasi);
   return paketDays > 1 ? Math.round(paket.harga / paketDays) : paket.harga;
+};
+
+const safeImpact = async (style: Haptics.ImpactFeedbackStyle) => {
+  if (Platform.OS === "web") return;
+  try {
+    await Haptics.impactAsync(style);
+  } catch {
+    // ignore unsupported device haptics
+  }
+};
+
+const safeSelection = async () => {
+  if (Platform.OS === "web") return;
+  try {
+    await Haptics.selectionAsync();
+  } catch {
+    // ignore unsupported device haptics
+  }
+};
+
+const safeNotify = async (type: Haptics.NotificationFeedbackType) => {
+  if (Platform.OS === "web") return;
+  try {
+    await Haptics.notificationAsync(type);
+  } catch {
+    // ignore unsupported device haptics
+  }
 };
 
 export type { PaketRental };
@@ -73,10 +121,9 @@ export default function BookingForm({
   const [paketTerpilih, setPaketTerpilih] = useState<PaketRental | null>(
     selectedPaket ?? null,
   );
-
   const [showPaket, setShowPaket] = useState(false);
-
   const [error, setError] = useState("");
+
   const [location, setLocation] = useState<Location.LocationObject | null>(
     null,
   );
@@ -84,13 +131,13 @@ export default function BookingForm({
   const [locationError, setLocationError] = useState<string | null>(null);
 
   const handleGetLocation = async () => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    await safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setLocationError(null);
     setLocationLoading(true);
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        await safeNotify(Haptics.NotificationFeedbackType.Error);
         setLocationError(
           "Izin akses lokasi ditolak. Aktifkan izin lokasi di pengaturan perangkat untuk mengambil koordinat GPS.",
         );
@@ -99,9 +146,9 @@ export default function BookingForm({
 
       const currentPosition = await Location.getCurrentPositionAsync({});
       setLocation(currentPosition);
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      await safeNotify(Haptics.NotificationFeedbackType.Success);
     } catch (err: unknown) {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      await safeNotify(Haptics.NotificationFeedbackType.Error);
       const msg =
         err instanceof Error
           ? err.message
@@ -113,7 +160,7 @@ export default function BookingForm({
   };
 
   const handleClearLocation = async () => {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    await safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setLocation(null);
     setLocationError(null);
   };
@@ -125,7 +172,7 @@ export default function BookingForm({
   const estimasiTotalHarga = paketTerpilih ? tarifPerHari * durasiHari : 0;
 
   const handleApplyDateRange = async (nextStart: Date, nextEnd: Date) => {
-    await Haptics.selectionAsync();
+    await safeSelection();
     setStartDate(startOfDay(nextStart));
     setEndDate(startOfDay(nextEnd));
     setCalendarResult(null);
@@ -136,15 +183,16 @@ export default function BookingForm({
     if (calendarSaving) return;
 
     if (!paketTerpilih) {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      await safeNotify(Haptics.NotificationFeedbackType.Warning);
       setCalendarResult({
         success: false,
-        message: "Pilih paket rental terlebih dahulu sebelum menyimpan pengingat.",
+        message:
+          "Pilih paket rental terlebih dahulu sebelum menyimpan pengingat.",
       });
       return;
     }
 
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    await safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setCalendarSaving(true);
     setCalendarResult(null);
     try {
@@ -155,15 +203,13 @@ export default function BookingForm({
         total_harga: estimasiTotalHarga,
       });
       setCalendarResult(result);
-      if (result.success) {
-        await Haptics.notificationAsync(
-          Haptics.NotificationFeedbackType.Success
-        );
-      } else {
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      }
+      await safeNotify(
+        result.success
+          ? Haptics.NotificationFeedbackType.Success
+          : Haptics.NotificationFeedbackType.Error,
+      );
     } catch (err: unknown) {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      await safeNotify(Haptics.NotificationFeedbackType.Error);
       setCalendarResult({
         success: false,
         message:
@@ -191,7 +237,7 @@ export default function BookingForm({
   };
 
   const handlePilihPaket = async (paket: PaketRental) => {
-    await Haptics.selectionAsync();
+    await safeSelection();
     setPaketTerpilih(paket);
     setShowPaket(false);
     setError("");
@@ -200,24 +246,24 @@ export default function BookingForm({
 
   const handleBooking = async () => {
     if (nama.trim() === "") {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      await safeNotify(Haptics.NotificationFeedbackType.Error);
       setError("Nama penyewa wajib diisi.");
       return;
     }
 
     if (whatsapp.trim() === "") {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      await safeNotify(Haptics.NotificationFeedbackType.Error);
       setError("Nomor WhatsApp wajib diisi.");
       return;
     }
 
     if (paketTerpilih === null) {
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      await safeNotify(Haptics.NotificationFeedbackType.Error);
       setError("Silakan pilih paket rental terlebih dahulu.");
       return;
     }
 
-    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    await safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
     const bookingData: BookingData = {
       nama,
@@ -236,180 +282,170 @@ export default function BookingForm({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Booking Rental</Text>
-
-      <Text style={styles.sectionSubtitle}>
-        Isi data pemesanan untuk menyewa PlayStation
-      </Text>
-
-      <View style={styles.formCard}>
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Nama Penyewa</Text>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Masukkan nama"
-            placeholderTextColor="#94A3B8"
-            value={nama}
-            onChangeText={setNama}
-          />
-        </View>
-
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Nomor WhatsApp</Text>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Contoh: 081234567890"
-            placeholderTextColor="#94A3B8"
-            value={whatsapp}
-            onChangeText={setWhatsapp}
-            keyboardType="phone-pad"
-          />
-        </View>
-
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Alamat</Text>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Alamat"
-            placeholderTextColor="#94A3B8"
-            value={alamat}
-            onChangeText={setAlamat}
-          />
-        </View>
-
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Pilih Paket Rental</Text>
-
-          <TouchableOpacity
-            style={styles.selectButton}
-            onPress={async () => {
-              await Haptics.selectionAsync();
-              setShowPaket(!showPaket);
-            }}
-            activeOpacity={0.8}
-          >
-            <Text
-              style={[
-                styles.selectText,
-                !paketTerpilih && styles.placeholderText,
-              ]}
-              numberOfLines={1}
-            >
-              {paketTerpilih
-                ? `${paketTerpilih.namaPaket} - ${formatRupiah(paketTerpilih.harga)}`
-                : "Pilih paket rental"}
-            </Text>
-
-            <Text style={styles.arrow}>{showPaket ? "▲" : "▼"}</Text>
-          </TouchableOpacity>
-
-          {showPaket && (
-            <View style={styles.packageList}>
-              {daftarPaket.map((paket) => {
-                const isSelected = paketTerpilih?.id === paket.id;
-
-                return (
-                  <TouchableOpacity
-                    key={paket.id}
-                    style={[
-                      styles.packageItem,
-                      isSelected && styles.packageItemSelected,
-                    ]}
-                    onPress={() => handlePilihPaket(paket)}
-                    activeOpacity={0.8}
-                  >
-                    <View style={styles.packageInfo}>
-                      <Text style={styles.packageName}>{paket.namaPaket}</Text>
-
-                      <Text style={styles.packageDetail}>
-                        {paket.konsol} • {paket.durasi}
-                      </Text>
-                    </View>
-
-                    <Text style={styles.packagePrice}>
-                      {formatRupiah(paket.harga)}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+      <View style={styles.sectionCards}>
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={styles.cardHeaderIcon}>
+              <Ionicons name="person-outline" size={18} color="#0194F3" />
             </View>
-          )}
-        </View>
-
-        {paketTerpilih && (
-          <View style={styles.selectedPackage}>
-            <View style={styles.selectedHeader}>
-              <Text style={styles.selectedTitle}>Paket Dipilih</Text>
-
-              <View style={styles.consoleBadge}>
-                <Text style={styles.consoleText}>{paketTerpilih.konsol}</Text>
-              </View>
-            </View>
-
-            <Text style={styles.selectedPackageName}>
-              {paketTerpilih.namaPaket}
-            </Text>
-
-            <View style={styles.priceRow}>
-              <Text style={styles.priceLabel}>Harga</Text>
-
-              <Text style={styles.priceValue}>
-                {formatRupiah(paketTerpilih.harga)}
+            <View style={styles.cardHeaderText}>
+              <Text style={styles.cardTitle}>Data Penyewa</Text>
+              <Text style={styles.cardSubtitle}>
+                Informasi kontak untuk konfirmasi pemesanan
               </Text>
-            </View>
-
-            <View style={styles.priceRow}>
-              <Text style={styles.priceLabel}>Durasi</Text>
-
-              <Text style={styles.durationValue}>{paketTerpilih.durasi}</Text>
             </View>
           </View>
-        )}
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Jadwal Sewa</Text>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Nama Penyewa</Text>
+            <View style={styles.inputWithIcon}>
+              <Ionicons name="person-outline" size={18} color="#64748B" />
+              <TextInput
+                style={styles.textInputFlex}
+                placeholder="Masukkan nama lengkap"
+                placeholderTextColor="#94A3B8"
+                value={nama}
+                onChangeText={setNama}
+              />
+            </View>
+          </View>
 
-          <Pressable
-            style={styles.scheduleCard}
-            onPress={async () => {
-              await Haptics.selectionAsync();
-              setShowDatePicker(true);
-            }}
-          >
-            <View style={styles.scheduleSide}>
-              <Text style={styles.scheduleSideLabel}>Mulai Sewa</Text>
-              <Text style={styles.scheduleSideDate} numberOfLines={1}>
-                {formatShortDateWithYear(startDate)}
+          <View style={styles.inputGroupLast}>
+            <Text style={styles.label}>Nomor WhatsApp</Text>
+            <View style={styles.inputWithIcon}>
+              <Ionicons name="call-outline" size={18} color="#64748B" />
+              <TextInput
+                style={styles.textInputFlex}
+                placeholder="Contoh: 081234567890"
+                placeholderTextColor="#94A3B8"
+                value={whatsapp}
+                onChangeText={setWhatsapp}
+                keyboardType="phone-pad"
+              />
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={styles.cardHeaderIcon}>
+              <Ionicons name="game-controller-outline" size={18} color="#0194F3" />
+            </View>
+            <View style={styles.cardHeaderText}>
+              <Text style={styles.cardTitle}>Paket & Jadwal Sewa</Text>
+              <Text style={styles.cardSubtitle}>
+                Pilih konsol serta rentang tanggal penyewaan
               </Text>
             </View>
+          </View>
 
-            <View style={styles.scheduleDurationBadge}>
-              <Text style={styles.scheduleDurationText}>
-                {durasiHari} hari
-              </Text>
-            </View>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Pilih Paket Rental</Text>
+            <Pressable
+              style={({ pressed }) => [
+                styles.selectButton,
+                showPaket && styles.selectButtonOpen,
+                pressed && styles.pressed,
+              ]}
+              onPress={() => setShowPaket((prev) => !prev)}
+            >
+              <View style={styles.selectButtonLeft}>
+                <Ionicons
+                  name="hardware-chip-outline"
+                  size={18}
+                  color={paketTerpilih ? "#0194F3" : "#64748B"}
+                />
+                <Text
+                  style={
+                    paketTerpilih
+                      ? styles.selectTextActive
+                      : styles.selectPlaceholder
+                  }
+                  numberOfLines={1}
+                >
+                  {paketTerpilih
+                    ? `${paketTerpilih.namaPaket} (${paketTerpilih.konsol})`
+                    : "Pilih paket PlayStation..."}
+                </Text>
+              </View>
+              <Ionicons
+                name={showPaket ? "chevron-up" : "chevron-down"}
+                size={18}
+                color="#64748B"
+              />
+            </Pressable>
 
-            <View style={styles.scheduleSideRight}>
-              <Text style={styles.scheduleSideLabel}>Tanggal Kembali</Text>
-              <Text style={styles.scheduleSideDate} numberOfLines={1}>
-                {formatShortDateWithYear(endDate)}
-              </Text>
-            </View>
-          </Pressable>
+            {showPaket && (
+              <View style={styles.packageList}>
+                {daftarPaket.map((paket) => {
+                  const isSelected = paketTerpilih?.id === paket.id;
+                  return (
+                    <Pressable
+                      key={paket.id}
+                      style={({ pressed }) => [
+                        styles.packageItem,
+                        isSelected && styles.packageItemSelected,
+                        pressed && styles.pressed,
+                      ]}
+                      onPress={() => handlePilihPaket(paket)}
+                    >
+                      <View style={styles.packageInfo}>
+                        <Text style={styles.packageName}>{paket.namaPaket}</Text>
+                        <Text style={styles.packageDetail}>
+                          {paket.konsol} • {paket.durasi}
+                        </Text>
+                      </View>
+                      <Text style={styles.packagePrice}>
+                        {formatRupiah(paket.harga)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+          </View>
 
-          <DateRangeCalendarModal
-            visible={showDatePicker}
-            initialStartDate={startDate}
-            initialEndDate={endDate}
-            onClose={() => setShowDatePicker(false)}
-            onApply={handleApplyDateRange}
-          />
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Jadwal Sewa</Text>
+            <Pressable
+              style={({ pressed }) => [
+                styles.scheduleCard,
+                pressed && styles.pressed,
+              ]}
+              onPress={() => setShowDatePicker(true)}
+            >
+              <View style={styles.scheduleSide}>
+                <Text style={styles.scheduleSideLabel}>Mulai Sewa</Text>
+                <Text style={styles.scheduleSideDate}>
+                  {formatCompactDate(startDate)}
+                </Text>
+              </View>
+
+              <View style={styles.scheduleDurationBadge}>
+                <Text style={styles.scheduleDurationText}>
+                  {durasiHari} hari
+                </Text>
+              </View>
+
+              <View style={styles.scheduleSideRight}>
+                <Text style={styles.scheduleSideLabel}>Tanggal Kembali</Text>
+                <Text style={styles.scheduleSideDate}>
+                  {formatCompactDate(endDate)}
+                </Text>
+              </View>
+            </Pressable>
+
+            <DateRangeCalendarModal
+              visible={showDatePicker}
+              initialStartDate={startDate}
+              initialEndDate={endDate}
+              onClose={() => setShowDatePicker(false)}
+              onApply={handleApplyDateRange}
+            />
+          </View>
 
           <View style={styles.priceEstimateCard}>
-            <View style={styles.priceEstimateHeader}>
+            <View style={styles.priceEstimateRow}>
               <Text style={styles.priceEstimateLabel}>
                 Estimasi Total Harga
               </Text>
@@ -426,36 +462,169 @@ export default function BookingForm({
               </Text>
             )}
           </View>
+        </View>
 
-          <TouchableOpacity
-            style={[
-              styles.calendarReminderButton,
-              calendarSaving && styles.locationButtonDisabled,
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={styles.cardHeaderIcon}>
+              <Ionicons name="location-outline" size={18} color="#0194F3" />
+            </View>
+            <View style={styles.cardHeaderText}>
+              <Text style={styles.cardTitle}>Alamat & Titik Pengantaran</Text>
+              <Text style={styles.cardSubtitle}>
+                Tulis alamat lengkap dan ambil titik GPS pengantaran
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Alamat Lengkap</Text>
+            <View style={styles.inputWithIcon}>
+              <Ionicons name="home-outline" size={18} color="#64748B" />
+              <TextInput
+                style={styles.textInputFlex}
+                placeholder="Nama jalan, nomor rumah, patokan..."
+                placeholderTextColor="#94A3B8"
+                value={alamat}
+                onChangeText={setAlamat}
+              />
+            </View>
+          </View>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.gpsOutlineButton,
+              locationLoading && styles.disabledButton,
+              pressed && styles.pressed,
+            ]}
+            onPress={handleGetLocation}
+            disabled={locationLoading}
+          >
+            {locationLoading ? (
+              <View style={styles.inlineRow}>
+                <ActivityIndicator size="small" color="#0194F3" />
+                <Text style={styles.gpsOutlineText}>Mengambil Lokasi...</Text>
+              </View>
+            ) : (
+              <View style={styles.inlineRow}>
+                <Ionicons name="locate" size={18} color="#0194F3" />
+                <Text style={styles.gpsOutlineText}>
+                  Ambil Lokasi Saat Ini
+                </Text>
+              </View>
+            )}
+          </Pressable>
+
+          {locationError && (
+            <Text style={styles.fieldErrorText}>{locationError}</Text>
+          )}
+
+          {location && (
+            <View style={styles.locationCard}>
+              <View style={styles.locationCardHeader}>
+                <View style={styles.inlineRowSmall}>
+                  <Ionicons name="checkmark-circle" size={15} color="#10B981" />
+                  <Text style={styles.locationCardTitle}>
+                    Titik GPS Tersimpan
+                  </Text>
+                </View>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.clearSmallBtn,
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={handleClearLocation}
+                  hitSlop={8}
+                >
+                  <Text style={styles.clearSmallText}>Hapus</Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.coordGrid}>
+                <View style={styles.coordItem}>
+                  <Text style={styles.coordLabel}>Latitude</Text>
+                  <Text style={styles.coordValue}>
+                    {location.coords.latitude.toFixed(6)}
+                  </Text>
+                </View>
+                <View style={styles.coordItem}>
+                  <Text style={styles.coordLabel}>Longitude</Text>
+                  <Text style={styles.coordValue}>
+                    {location.coords.longitude.toFixed(6)}
+                  </Text>
+                </View>
+                <View style={styles.coordItem}>
+                  <Text style={styles.coordLabel}>Akurasi</Text>
+                  <Text style={styles.coordValue}>
+                    {location.coords.accuracy !== null
+                      ? `${Math.round(location.coords.accuracy)} m`
+                      : "-"}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={styles.cardHeaderIcon}>
+              <Ionicons name="document-text-outline" size={18} color="#0194F3" />
+            </View>
+            <View style={styles.cardHeaderText}>
+              <Text style={styles.cardTitle}>Catatan & Pengingat</Text>
+              <Text style={styles.cardSubtitle}>
+                Permintaan tambahan serta pengingat jadwal kembali
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Catatan Tambahan</Text>
+            <TextInput
+              style={styles.textArea}
+              placeholder="Contoh: Minta 2 stik tambahan atau install FIFA terbaru"
+              placeholderTextColor="#94A3B8"
+              value={catatan}
+              onChangeText={setCatatan}
+              multiline
+              numberOfLines={3}
+              textAlignVertical="top"
+            />
+          </View>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.calendarOutlineButton,
+              calendarSaving && styles.disabledButton,
+              pressed && styles.pressed,
             ]}
             onPress={handleSaveCalendarReminder}
             disabled={calendarSaving}
-            activeOpacity={0.85}
           >
             {calendarSaving ? (
-              <View style={styles.locationLoadingRow}>
-                <ActivityIndicator size="small" color="#FFFFFF" />
-                <Text style={styles.calendarReminderButtonText}>
+              <View style={styles.inlineRow}>
+                <ActivityIndicator size="small" color="#0194F3" />
+                <Text style={styles.calendarOutlineText}>
                   Menyimpan ke Kalender...
                 </Text>
               </View>
             ) : (
-              <Text style={styles.calendarReminderButtonText}>
-                Simpan Pengingat ke Kalender HP
-              </Text>
+              <View style={styles.inlineRow}>
+                <Ionicons name="calendar-outline" size={18} color="#0194F3" />
+                <Text style={styles.calendarOutlineText}>
+                  Simpan Pengingat ke Kalender HP
+                </Text>
+              </View>
             )}
-          </TouchableOpacity>
+          </Pressable>
 
           {calendarResult && (
             <Text
               style={
                 calendarResult.success
                   ? styles.calendarSuccessText
-                  : styles.locationErrorText
+                  : styles.fieldErrorText
               }
             >
               {calendarResult.message}
@@ -463,105 +632,29 @@ export default function BookingForm({
           )}
         </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Catatan Tambahan</Text>
-
-          <TextInput
-            style={[styles.input, styles.textArea]}
-            placeholder="Contoh: Minta 2 stik tambahan"
-            placeholderTextColor="#94A3B8"
-            value={catatan}
-            onChangeText={setCatatan}
-            multiline
-            numberOfLines={3}
-            textAlignVertical="top"
-          />
-        </View>
-
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Lokasi Pengantaran PS (GPS)</Text>
-
-          <TouchableOpacity
-            style={[
-              styles.locationButton,
-              locationLoading && styles.locationButtonDisabled,
-            ]}
-            onPress={handleGetLocation}
-            disabled={locationLoading}
-            activeOpacity={0.85}
-          >
-            {locationLoading ? (
-              <View style={styles.locationLoadingRow}>
-                <ActivityIndicator size="small" color="#FFFFFF" />
-                <Text style={styles.locationButtonText}>
-                  Mengambil Lokasi...
-                </Text>
-              </View>
-            ) : (
-              <Text style={styles.locationButtonText}>
-                Ambil Lokasi Saat Ini
-              </Text>
-            )}
-          </TouchableOpacity>
-
-          {locationError && (
-            <Text style={styles.locationErrorText}>{locationError}</Text>
-          )}
-
-          {location && (
-            <View style={styles.locationCard}>
-              <View style={styles.locationCardHeader}>
-                <Text style={styles.locationCardTitle}>
-                  Koordinat Pengantaran Tersimpan
-                </Text>
-                <TouchableOpacity
-                  style={styles.clearLocationButton}
-                  onPress={handleClearLocation}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.clearLocationText}>Hapus Lokasi</Text>
-                </TouchableOpacity>
-              </View>
-
-              <View style={styles.locationMetaRow}>
-                <Text style={styles.locationMetaLabel}>Latitude</Text>
-                <Text style={styles.locationMetaValue}>
-                  {location.coords.latitude.toFixed(6)}
-                </Text>
-              </View>
-
-              <View style={styles.locationMetaRow}>
-                <Text style={styles.locationMetaLabel}>Longitude</Text>
-                <Text style={styles.locationMetaValue}>
-                  {location.coords.longitude.toFixed(6)}
-                </Text>
-              </View>
-
-              <View style={styles.locationMetaRow}>
-                <Text style={styles.locationMetaLabel}>Akurasi</Text>
-                <Text style={styles.locationMetaValue}>
-                  {location.coords.accuracy !== null
-                    ? `${Math.round(location.coords.accuracy)} meter`
-                    : "Tidak tersedia"}
-                </Text>
-              </View>
-            </View>
-          )}
-        </View>
-
         {error !== "" && (
           <View style={styles.errorContainer}>
+            <Ionicons name="alert-circle" size={18} color="#DC2626" />
             <Text style={styles.errorText}>{error}</Text>
           </View>
         )}
 
-        <TouchableOpacity
-          style={styles.bookingButton}
-          onPress={handleBooking}
-          activeOpacity={0.85}
-        >
-          <Text style={styles.bookingButtonText}>Booking Sekarang</Text>
-        </TouchableOpacity>
+        <View style={styles.primaryActionWrap}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.bookingButton,
+              pressed && styles.pressedScale,
+            ]}
+            onPress={handleBooking}
+          >
+            <Ionicons
+              name="checkmark-circle-outline"
+              size={20}
+              color="#FFFFFF"
+            />
+            <Text style={styles.bookingButtonText}>Booking Sekarang</Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -569,429 +662,388 @@ export default function BookingForm({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 20,
-    paddingVertical: 24,
-    maxWidth: 680,
     width: "100%",
+    maxWidth: 680,
     alignSelf: "center",
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
-
-  sectionTitle: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: "#0F172A",
-    textAlign: "center",
-    marginBottom: 6,
+  sectionCards: {
+    gap: 14,
   },
-
-  sectionSubtitle: {
-    fontSize: 13,
-    color: "#475569",
-    textAlign: "center",
-    marginBottom: 20,
-  },
-
-  formCard: {
+  card: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
-    padding: 20,
+    padding: 16,
     borderWidth: 1,
     borderColor: "#E2E8F0",
-    shadowColor: "#0F172A",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
   },
-
-  inputGroup: {
-    marginBottom: 16,
-  },
-
-  label: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#0F172A",
-    marginBottom: 8,
-  },
-
-  input: {
-    backgroundColor: "#F8FAFC",
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: "#0F172A",
-    fontSize: 13,
-  },
-
-  textArea: {
-    minHeight: 80,
-  },
-
-  selectButton: {
-    backgroundColor: "#F8FAFC",
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
+  cardHeader: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    gap: 10,
+    marginBottom: 14,
   },
-
-  selectText: {
-    color: "#0F172A",
-    fontSize: 13,
-    flex: 1,
-    marginRight: 10,
-  },
-
-  placeholderText: {
-    color: "#94A3B8",
-  },
-
-  arrow: {
-    color: "#0071DC",
-    fontSize: 12,
-  },
-
-  packageList: {
-    marginTop: 8,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    overflow: "hidden",
-    shadowColor: "#0F172A",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-
-  packageItem: {
-    padding: 13,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-
-  packageItemSelected: {
-    backgroundColor: "#E0F2FE",
-  },
-
-  packageInfo: {
-    flex: 1,
-    marginRight: 10,
-  },
-
-  packageName: {
-    color: "#0F172A",
-    fontSize: 13,
-    fontWeight: "700",
-    marginBottom: 4,
-  },
-
-  packageDetail: {
-    color: "#475569",
-    fontSize: 11,
-  },
-
-  packagePrice: {
-    color: "#00439C",
-    fontSize: 13,
-    fontWeight: "800",
-  },
-
-  selectedPackage: {
+  cardHeaderIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     backgroundColor: "#EFF6FF",
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-    borderRadius: 8,
-    padding: 14,
-    marginBottom: 16,
-  },
-
-  selectedHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    justifyContent: "center",
   },
-
-  selectedTitle: {
-    color: "#0071DC",
-    fontSize: 11,
-    fontWeight: "700",
+  cardHeaderText: {
+    flex: 1,
   },
-
-  consoleBadge: {
-    backgroundColor: "#E0F2FE",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-
-  consoleText: {
-    color: "#0369A1",
-    fontSize: 10,
-    fontWeight: "800",
-  },
-
-  selectedPackageName: {
-    color: "#0F172A",
+  cardTitle: {
     fontSize: 15,
     fontWeight: "800",
-    marginBottom: 10,
-  },
-
-  priceRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 4,
-  },
-
-  priceLabel: {
-    color: "#475569",
-    fontSize: 12,
-  },
-
-  priceValue: {
-    color: "#00439C",
-    fontSize: 16,
-    fontWeight: "900",
-  },
-
-  durationValue: {
     color: "#0F172A",
-    fontSize: 12,
-    fontWeight: "600",
   },
-
-  scheduleCard: {
-    backgroundColor: "#F8FAFC",
+  cardSubtitle: {
+    fontSize: 12,
+    color: "#64748B",
+    marginTop: 1,
+  },
+  inputGroup: {
+    marginBottom: 14,
+  },
+  inputGroupLast: {
+    marginBottom: 0,
+  },
+  label: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#334155",
+    marginBottom: 6,
+  },
+  inputWithIcon: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#F4F6F9",
     borderWidth: 1,
     borderColor: "#CBD5E1",
     borderRadius: 10,
-    padding: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    minHeight: 46,
   },
-
-  scheduleSide: {
+  textInputFlex: {
     flex: 1,
-  },
-
-  scheduleSideRight: {
-    flex: 1,
-    alignItems: "flex-end",
-  },
-
-  scheduleSideLabel: {
-    fontSize: 11,
-    color: "#64748B",
-    marginBottom: 3,
-  },
-
-  scheduleSideDate: {
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 14,
     color: "#0F172A",
+    paddingVertical: 10,
   },
-
-  scheduleDurationBadge: {
-    backgroundColor: "#DBEAFE",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginHorizontal: 8,
-  },
-
-  scheduleDurationText: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: "#1D4ED8",
-  },
-
-  priceEstimateCard: {
-    marginTop: 10,
-    backgroundColor: "#F8FAFC",
+  textArea: {
+    backgroundColor: "#F4F6F9",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 8,
-    padding: 12,
+    borderColor: "#CBD5E1",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: "#0F172A",
+    minHeight: 84,
   },
-
-  priceEstimateHeader: {
+  selectButton: {
+    backgroundColor: "#F4F6F9",
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    minHeight: 48,
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
-    alignItems: "center",
+    gap: 8,
   },
-
-  priceEstimateLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#475569",
+  selectButtonOpen: {
+    borderColor: "#0194F3",
+    backgroundColor: "#EFF6FF",
   },
-
-  priceEstimateValue: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: "#00439C",
-  },
-
-  priceEstimateBreakdown: {
-    fontSize: 11,
-    color: "#64748B",
-    marginTop: 4,
-  },
-
-  calendarReminderButton: {
-    marginTop: 10,
-    backgroundColor: "#0F172A",
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  calendarReminderButtonText: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    fontWeight: "700",
-  },
-
-  calendarSuccessText: {
-    color: "#15803D",
-    fontSize: 12,
-    fontWeight: "600",
-    marginTop: 8,
-  },
-
-  errorContainer: {
-    backgroundColor: "#FEF2F2",
-    borderWidth: 1,
-    borderColor: "#FECACA",
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 14,
-  },
-
-  errorText: {
-    color: "#DC2626",
-    fontSize: 12,
-    fontWeight: "600",
-  },
-
-  bookingButton: {
-    backgroundColor: "#0071DC",
-    paddingVertical: 14,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  bookingButtonText: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-
-  locationButton: {
-    backgroundColor: "#003087",
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  locationButtonDisabled: {
-    opacity: 0.7,
-  },
-
-  locationLoadingRow: {
+  selectButtonLeft: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
-
-  locationButtonText: {
+  selectTextActive: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#0F172A",
+    flexShrink: 1,
+  },
+  selectPlaceholder: {
+    fontSize: 14,
+    color: "#94A3B8",
+    flexShrink: 1,
+  },
+  packageList: {
+    marginTop: 8,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
+    overflow: "hidden",
+    backgroundColor: "#FFFFFF",
+  },
+  packageItem: {
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    minHeight: 52,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+  packageItemSelected: {
+    backgroundColor: "#EFF6FF",
+  },
+  packageInfo: {
+    flex: 1,
+  },
+  packageName: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  packageDetail: {
+    fontSize: 11,
+    color: "#64748B",
+    marginTop: 2,
+  },
+  packagePrice: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: "#FF5E1F",
+  },
+  scheduleCard: {
+    backgroundColor: "#F4F6F9",
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 12,
+    minHeight: 62,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 6,
+  },
+  scheduleSide: {
+    flex: 1.15,
+  },
+  scheduleSideRight: {
+    flex: 1.15,
+    alignItems: "flex-end",
+  },
+  scheduleSideLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#64748B",
+    marginBottom: 3,
+  },
+  scheduleSideDate: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: "#0F172A",
+  },
+  scheduleDurationBadge: {
+    backgroundColor: "#0194F3",
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+  },
+  scheduleDurationText: {
     color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  priceEstimateCard: {
+    backgroundColor: "#EFF6FF",
+    borderWidth: 1,
+    borderColor: "#BFDBFE",
+    borderRadius: 12,
+    padding: 12,
+  },
+  priceEstimateRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 8,
+  },
+  priceEstimateLabel: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  priceEstimateValue: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#FF5E1F",
+  },
+  priceEstimateBreakdown: {
+    marginTop: 4,
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#475569",
+  },
+  gpsOutlineButton: {
+    backgroundColor: "#EFF6FF",
+    borderWidth: 1.5,
+    borderColor: "#0194F3",
+    borderRadius: 10,
+    minHeight: 46,
+    paddingHorizontal: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  gpsOutlineText: {
+    color: "#0194F3",
     fontSize: 13,
     fontWeight: "700",
   },
-
-  locationErrorText: {
+  calendarOutlineButton: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1.5,
+    borderColor: "#CBD5E1",
+    borderRadius: 10,
+    minHeight: 46,
+    paddingHorizontal: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  calendarOutlineText: {
+    color: "#0F172A",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  inlineRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  inlineRowSmall: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  disabledButton: {
+    opacity: 0.7,
+  },
+  fieldErrorText: {
     color: "#DC2626",
     fontSize: 12,
     fontWeight: "600",
     marginTop: 8,
     lineHeight: 17,
   },
-
+  calendarSuccessText: {
+    color: "#15803D",
+    fontSize: 12,
+    fontWeight: "600",
+    marginTop: 8,
+    lineHeight: 17,
+  },
   locationCard: {
-    marginTop: 10,
-    backgroundColor: "#EFF6FF",
+    marginTop: 12,
+    backgroundColor: "#F4F6F9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
-    borderRadius: 10,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
     padding: 12,
   },
-
   locationCardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
-    gap: 8,
+    marginBottom: 10,
   },
-
   locationCardTitle: {
     fontSize: 12,
     fontWeight: "800",
-    color: "#003087",
-    flex: 1,
+    color: "#0F172A",
   },
-
-  clearLocationButton: {
-    backgroundColor: "#FEE2E2",
+  clearSmallBtn: {
+    backgroundColor: "#FEF2F2",
     borderWidth: 1,
-    borderColor: "#FCA5A5",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    borderColor: "#FECACA",
     borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
-
-  clearLocationText: {
-    color: "#B91C1C",
+  clearSmallText: {
+    color: "#DC2626",
     fontSize: 11,
     fontWeight: "700",
   },
-
-  locationMetaRow: {
+  coordGrid: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 4,
+    gap: 8,
   },
-
-  locationMetaLabel: {
-    fontSize: 12,
-    color: "#475569",
+  coordItem: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 8,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
   },
-
-  locationMetaValue: {
-    fontSize: 12,
+  coordLabel: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: "#64748B",
+    marginBottom: 2,
+  },
+  coordValue: {
+    fontSize: 11,
     fontWeight: "700",
     color: "#0F172A",
+  },
+  errorContainer: {
+    backgroundColor: "#FEF2F2",
+    borderWidth: 1,
+    borderColor: "#FECACA",
+    borderRadius: 12,
+    padding: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  errorText: {
+    color: "#DC2626",
+    fontSize: 13,
+    fontWeight: "600",
+    flex: 1,
+  },
+  primaryActionWrap: {
+    marginTop: 6,
+  },
+  bookingButton: {
+    backgroundColor: "#FF5E1F",
+    height: 52,
+    borderRadius: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    shadowColor: "#FF5E1F",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  bookingButtonText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  pressed: {
+    opacity: 0.75,
+  },
+  pressedScale: {
+    opacity: 0.85,
+    transform: [{ scale: 0.98 }],
   },
 });
