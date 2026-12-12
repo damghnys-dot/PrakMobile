@@ -58,7 +58,7 @@ export default function BerandaTabScreen() {
     router.push("/(app)/booking");
   };
 
-  const quickMenuRow1: QuickMenuItem[] = [
+  const quickMenuItems: QuickMenuItem[] = [
     {
       id: "ps4",
       label: "Sewa PS4",
@@ -82,14 +82,6 @@ export default function BerandaTabScreen() {
       },
     },
     {
-      id: "mingguan",
-      label: "Mingguan",
-      icon: "calendar",
-      circleBg: "#F97316",
-      iconColor: "#FFFFFF",
-      onPress: () => router.push("/(app)/paket/4"),
-    },
-    {
       id: "booking",
       label: "Booking",
       icon: "flash",
@@ -97,9 +89,6 @@ export default function BerandaTabScreen() {
       iconColor: "#FFFFFF",
       onPress: () => router.push("/(app)/booking"),
     },
-  ];
-
-  const quickMenuRow2: QuickMenuItem[] = [
     {
       id: "katalog",
       label: "Katalog Game",
@@ -155,38 +144,25 @@ export default function BerandaTabScreen() {
                 <Text style={styles.brandText}>TRIO PlayStation</Text>
               </View>
 
-              <View style={styles.headerActions}>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.iconActionBtn,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={() => router.push("/(app)/(tabs)/pesanan")}
-                  hitSlop={8}
-                >
-                  <Ionicons name="receipt-outline" size={20} color="#FFFFFF" />
-                </Pressable>
-
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.iconActionBtn,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={() => router.push("/(app)/(tabs)/akun")}
-                  hitSlop={8}
-                >
-                  <Ionicons
-                    name="person-circle-outline"
-                    size={22}
-                    color="#FFFFFF"
-                  />
-                </Pressable>
-              </View>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.iconActionBtn,
+                  pressed && styles.pressed,
+                ]}
+                onPress={() => router.push("/(app)/(tabs)/akun")}
+                hitSlop={8}
+              >
+                <Ionicons
+                  name="person-circle-outline"
+                  size={24}
+                  color="#FFFFFF"
+                />
+              </Pressable>
             </View>
 
             <View style={styles.memberStrip}>
-              <View style={styles.stripItem}>
-                <Ionicons name="person-outline" size={14} color="#FFFFFF" />
+              <View style={styles.stripItemFlex}>
+                <Ionicons name="person-outline" size={13} color="#FFFFFF" />
                 <Text style={styles.stripText} numberOfLines={1}>
                   Halo, {memberName}
                 </Text>
@@ -194,20 +170,16 @@ export default function BerandaTabScreen() {
 
               <View style={styles.stripDivider} />
 
-              <View style={styles.stripItem}>
-                <Ionicons name="location-outline" size={14} color="#FFFFFF" />
-                <Text style={styles.stripText} numberOfLines={1}>
-                  Area Malang
-                </Text>
+              <View style={styles.stripItemFixed}>
+                <Ionicons name="location-outline" size={13} color="#FFFFFF" />
+                <Text style={styles.stripText}>Area Malang</Text>
               </View>
 
               <View style={styles.stripDivider} />
 
-              <View style={styles.stripItem}>
-                <Ionicons name="time-outline" size={14} color="#FFFFFF" />
-                <Text style={styles.stripText} numberOfLines={1}>
-                  Buka 09-24 WIB
-                </Text>
+              <View style={styles.stripItemFixed}>
+                <Ionicons name="time-outline" size={13} color="#FFFFFF" />
+                <Text style={styles.stripText}>09.00-24.00</Text>
               </View>
             </View>
           </View>
@@ -215,37 +187,8 @@ export default function BerandaTabScreen() {
 
         <View style={styles.floatingSection}>
           <View style={styles.quickMenuCard}>
-            <View style={styles.quickMenuRow}>
-              {quickMenuRow1.map((item) => (
-                <Pressable
-                  key={item.id}
-                  style={({ pressed }) => [
-                    styles.quickMenuItem,
-                    pressed && styles.pressedScale,
-                  ]}
-                  onPress={item.onPress}
-                >
-                  <View
-                    style={[
-                      styles.quickMenuCircle,
-                      { backgroundColor: item.circleBg },
-                    ]}
-                  >
-                    <Ionicons
-                      name={item.icon}
-                      size={22}
-                      color={item.iconColor}
-                    />
-                  </View>
-                  <Text style={styles.quickMenuLabel} numberOfLines={2}>
-                    {item.label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <View style={[styles.quickMenuRow, styles.quickMenuRowSecond]}>
-              {quickMenuRow2.map((item) => (
+            <View style={styles.quickMenuGrid}>
+              {quickMenuItems.map((item) => (
                 <Pressable
                   key={item.id}
                   style={({ pressed }) => [
@@ -394,11 +337,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: 0.3,
   },
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
   iconActionBtn: {
     width: 44,
     height: 44,
@@ -414,19 +352,25 @@ const styles = StyleSheet.create({
     backgroundColor: "#0071DC",
     borderRadius: 12,
     paddingVertical: 9,
-    paddingHorizontal: 12,
-    gap: 8,
+    paddingHorizontal: 10,
+    gap: 6,
   },
-  stripItem: {
+  stripItemFlex: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 5,
+    gap: 4,
+  },
+  stripItemFixed: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
   },
   stripText: {
     color: "#FFFFFF",
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "600",
     flexShrink: 1,
   },
@@ -445,7 +389,8 @@ const styles = StyleSheet.create({
   quickMenuCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 18,
-    paddingVertical: 16,
+    paddingTop: 16,
+    paddingBottom: 4,
     paddingHorizontal: 8,
     borderWidth: 1,
     borderColor: "#E2E8F0",
@@ -455,17 +400,16 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 4,
   },
-  quickMenuRow: {
+  quickMenuGrid: {
     flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  quickMenuRowSecond: {
-    marginTop: 14,
+    flexWrap: "wrap",
+    justifyContent: "flex-start",
   },
   quickMenuItem: {
     width: "25%",
     alignItems: "center",
     paddingHorizontal: 4,
+    marginBottom: 14,
     minHeight: 44,
   },
   quickMenuCircle: {
