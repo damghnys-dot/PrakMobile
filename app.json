@@ -53,7 +53,13 @@
           "photosPermission": "Izinkan TRIO PlayStation mengakses galeri foto untuk mengubah foto profil member."
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Izinkan TRIO PlayStation mengakses kamera untuk foto verifikasi jaminan."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

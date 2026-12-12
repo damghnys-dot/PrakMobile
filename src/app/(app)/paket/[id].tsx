@@ -28,16 +28,13 @@ export default function DetailPaketScreen() {
     `Rp ${angka.toLocaleString("id-ID")}`;
 
   const handleKembali = () => {
-    router.replace("/");
+    router.replace("/(app)/(tabs)");
   };
 
   const handlePilihPaket = () => {
     if (!paket) return;
     setSelectedPaket(paket);
-    router.replace({
-      pathname: "/",
-      params: { selectedPaketId: String(paket.id) },
-    });
+    router.push("/(app)/booking");
   };
 
   if (!paket) {

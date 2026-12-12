@@ -13,14 +13,14 @@ import {
   View,
 } from "react-native";
 
-import ErrorMessage from "../../components/ErrorMessage";
-import Loading from "../../components/Loading";
-import { DAFTAR_PAKET } from "../../constants/rental";
+import ErrorMessage from "../../../components/ErrorMessage";
+import Loading from "../../../components/Loading";
+import { DAFTAR_PAKET } from "../../../constants/rental";
 import {
   cekKetersediaanUnitPS,
   fetchKatalogGame,
-} from "../../services/rentalApiService";
-import { PlayStationGame } from "../../types/game";
+} from "../../../services/rentalApiService";
+import { PlayStationGame } from "../../../types/game";
 
 export default function KatalogScreen() {
   const router = useRouter();
@@ -117,7 +117,7 @@ export default function KatalogScreen() {
           <View style={styles.headerCard}>
             <TouchableOpacity
               style={styles.backButton}
-              onPress={() => router.back()}
+              onPress={() => router.replace("/(app)/(tabs)")}
               activeOpacity={0.8}
             >
               <Text style={styles.backButtonText}>Kembali ke Beranda</Text>

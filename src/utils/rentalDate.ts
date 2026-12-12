@@ -91,7 +91,6 @@ export function parseIndonesianDate(input: string): Date | null {
   const trimmed = input.trim();
   if (!trimmed) return null;
 
-  // 1. Numeric format: YYYY-MM-DD or YYYY/MM/DD
   const isoMatch = trimmed.match(/^(\d{4})[-/. ](\d{1,2})[-/. ](\d{1,2})$/);
   if (isoMatch) {
     const year = parseInt(isoMatch[1], 10);
@@ -100,7 +99,6 @@ export function parseIndonesianDate(input: string): Date | null {
     return createValidDate(year, month, day);
   }
 
-  // 2. Numeric format: DD/MM/YYYY or DD-MM-YYYY or DD.MM.YYYY
   const numMatch = trimmed.match(/^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})$/);
   if (numMatch) {
     const day = parseInt(numMatch[1], 10);
@@ -109,7 +107,6 @@ export function parseIndonesianDate(input: string): Date | null {
     return createValidDate(year, month, day);
   }
 
-  // 3. Mixed words and numbers (e.g. "16 Oktober 2026", "16 okt 2026", "16 oktokber 2026")
   const tokens = trimmed.split(/[\s,/-]+/).filter(Boolean);
   let day: number | null = null;
   let month: number | null = null;

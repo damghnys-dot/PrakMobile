@@ -53,13 +53,6 @@ export default function LoginScreen() {
       setErrorMsg("Kata sandi minimal 6 karakter.");
       return;
     }
-    //if (password.length < 6) {
-    //setErrorMsg("Kata sandi minimal 6 karakter.");
-    //return;
-    //}if (isRegistering && password !== confirmPassword) {
-    //setErrorMsg("Konfirmasi kata sandi tidak cocok.");
-    //return;
-    //}
     setLoading(true);
 
     setLoading(true);
@@ -165,19 +158,6 @@ export default function LoginScreen() {
                     editable={!loading}
                   />
                 </View>
-                {/*
-                <View style={styles.fieldGroup}>
-                  <Text style={styles.label}>Nomor Hp</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={phone}
-                    onChangeText={setPhone}
-                    placeholder="contoh: 08123118"
-                    placeholderTextColor="#94A3B8"
-                    keyboardType="phone-pad"
-                    editable={!loading}
-                  />
-                </View>*/}
               </>
             )}
 

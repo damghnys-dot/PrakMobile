@@ -141,7 +141,6 @@ export const BerandaRental: React.FC<BerandaRentalProps> = ({
           Pilih paket yang sesuai dengan kebutuhan main kamu
         </Text>
 
-        {/* 3 Tombol Pill Filter: Semua Paket, Konsol PS4, Konsol PS5 */}
         <View style={styles.filterContainer}>
           {filterOptions.map((option) => {
             const isActive = filterKonsol === option.value;

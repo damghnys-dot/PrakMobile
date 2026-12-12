@@ -11,17 +11,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../../context/AuthContext";
 import {
   completeBookingById,
   deleteBookingById,
   fetchUserBookings,
-} from "../../services/bookingService";
+} from "../../../services/bookingService";
 import {
   addBookingReminderToCalendar,
   CalendarReminderResult,
-} from "../../services/calendarService";
-import { Booking } from "../../types/booking";
+} from "../../../services/calendarService";
+import { Booking } from "../../../types/booking";
 
 type FilterTab = "semua" | "aktif" | "selesai";
 
@@ -365,7 +365,7 @@ export default function PesananScreen() {
               </Text>
               <TouchableOpacity
                 style={styles.emptyCtaButton}
-                onPress={() => router.replace("/(app)")}
+                onPress={() => router.replace("/(app)/(tabs)")}
                 activeOpacity={0.85}
               >
                 <Text style={styles.emptyCtaText}>Mulai Sewa PS</Text>
@@ -489,7 +489,7 @@ export default function PesananScreen() {
 
                           <TouchableOpacity
                             style={styles.solidBlueButton}
-                            onPress={() => router.replace("/(app)")}
+                            onPress={() => router.replace("/(app)/(tabs)")}
                             activeOpacity={0.85}
                           >
                             <Text style={styles.solidBlueButtonText}>

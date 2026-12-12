@@ -4,37 +4,25 @@ import { RentalProvider } from "../../context/RentalContext";
 export default function AppLayout() {
   return (
     <RentalProvider>
-      <Stack>
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: "#0194F3" },
+          headerTintColor: "#FFFFFF",
+          headerTitleStyle: { fontWeight: "700" },
+          headerShadowVisible: false,
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="booking" options={{ title: "Form Pemesanan" }} />
+        <Stack.Screen name="paket/[id]" options={{ title: "Detail Paket" }} />
+        <Stack.Screen name="kamera" options={{ title: "Verifikasi Kamera" }} />
         <Stack.Screen
-          name="index"
-          options={{ title: "TRIO PlayStation", headerShown: false }}
+          name="dokumen"
+          options={{ title: "Dokumen Persyaratan" }}
         />
         <Stack.Screen
-          name="paket/[id]"
-          options={{
-            title: "Detail Paket Rental",
-            headerStyle: { backgroundColor: "#0071DC" },
-            headerTintColor: "#FFFFFF",
-            headerTitleStyle: { fontWeight: "bold" },
-          }}
-        />
-        <Stack.Screen
-          name="katalog"
-          options={{
-            title: "Katalog Game PS",
-            headerStyle: { backgroundColor: "#0071DC" },
-            headerTintColor: "#FFFFFF",
-            headerTitleStyle: { fontWeight: "bold" },
-          }}
-        />
-        <Stack.Screen
-          name="pesanan"
-          options={{
-            title: "Pesanan Saya",
-            headerStyle: { backgroundColor: "#0071DC" },
-            headerTintColor: "#FFFFFF",
-            headerTitleStyle: { fontWeight: "700" },
-          }}
+          name="tentang"
+          options={{ title: "Tentang TRIO PlayStation" }}
         />
       </Stack>
     </RentalProvider>
