@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -15,6 +15,10 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../../context/AuthContext";
 import { supabase } from "../../../lib/supabase";
+import {
+  removeUserAvatar,
+  uploadUserAvatar,
+} from "../../../services/avatarService";
 
 interface AccountMenuItem {
   id: string;
@@ -29,12 +33,35 @@ export default function AkunTabScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
 
-  const [profileImage, setProfileImage] = useState<string | null>(null);
+  const metadataAvatarUrl =
+    typeof user?.user_metadata?.avatar_url === "string" &&
+    user.user_metadata.avatar_url.trim().length > 0
+      ? user.user_metadata.avatar_url.trim()
+      : null;
+
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(metadataAvatarUrl);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState<boolean>(false);
+  const [isRemovingAvatar, setIsRemovingAvatar] = useState<boolean>(false);
   const [profileImageError, setProfileImageError] = useState<string | null>(
     null,
   );
   const [confirmLogout, setConfirmLogout] = useState<boolean>(false);
   const [loggingOut, setLoggingOut] = useState<boolean>(false);
+
+  useEffect(() => {
+    let isActive = true;
+    const syncAvatar = async () => {
+      await Promise.resolve();
+      if (isActive) {
+        setAvatarUrl(metadataAvatarUrl);
+      }
+    };
+    void syncAvatar();
+
+    return () => {
+      isActive = false;
+    };
+  }, [metadataAvatarUrl]);
 
   const callsignMeta = user?.user_metadata?.callsign;
   const memberName =
@@ -45,7 +72,9 @@ export default function AkunTabScreen() {
   const memberInitial = memberName.charAt(0).toUpperCase() || "M";
 
   const handlePickProfileImage = async () => {
+    if (isUploadingAvatar || isRemovingAvatar) return;
     setProfileImageError(null);
+
     try {
       const permissionResult =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -60,24 +89,55 @@ export default function AkunTabScreen() {
         mediaTypes: ["images"],
         allowsEditing: true,
         aspect: [1, 1],
-        quality: 0.7,
+        quality: 0.6,
+        base64: true,
       });
 
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        setProfileImage(result.assets[0].uri);
+      if (!result.canceled && result.assets && result.assets[0]?.base64 && user) {
+        setIsUploadingAvatar(true);
+        const uploadedUrl = await uploadUserAvatar(
+          user.id,
+          result.assets[0].base64,
+        );
+        setAvatarUrl(uploadedUrl);
+      } else if (
+        !result.canceled &&
+        result.assets &&
+        result.assets.length > 0 &&
+        !result.assets[0]?.base64
+      ) {
+        setProfileImageError(
+          "Gagal membaca data foto. Silakan pilih gambar lain dari galeri.",
+        );
       }
     } catch (err: unknown) {
       const msg =
         err instanceof Error
           ? err.message
-          : "Gagal memilih foto profil dari galeri.";
+          : "Gagal mengunggah foto profil ke server.";
       setProfileImageError(msg);
+    } finally {
+      setIsUploadingAvatar(false);
     }
   };
 
-  const handleRemoveProfileImage = () => {
-    setProfileImage(null);
+  const handleRemoveProfileImage = async () => {
+    if (!user || isUploadingAvatar || isRemovingAvatar) return;
     setProfileImageError(null);
+    setIsRemovingAvatar(true);
+
+    try {
+      await removeUserAvatar(user.id);
+      setAvatarUrl(null);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Gagal menghapus foto profil dari server.";
+      setProfileImageError(msg);
+    } finally {
+      setIsRemovingAvatar(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -138,9 +198,9 @@ export default function AkunTabScreen() {
           <View style={styles.profileCard}>
             <View style={styles.profileTopRow}>
               <View style={styles.avatarContainer}>
-                {profileImage !== null ? (
+                {avatarUrl !== null ? (
                   <Image
-                    source={{ uri: profileImage }}
+                    source={{ uri: avatarUrl }}
                     style={styles.avatarImage}
                     resizeMode="cover"
                   />
@@ -170,24 +230,50 @@ export default function AkunTabScreen() {
               <Pressable
                 style={({ pressed }) => [
                   styles.photoPrimaryBtn,
+                  (isUploadingAvatar || isRemovingAvatar) && styles.disabledBtn,
                   pressed && styles.pressedScale,
                 ]}
                 onPress={handlePickProfileImage}
+                disabled={isUploadingAvatar || isRemovingAvatar}
               >
-                <Ionicons name="image-outline" size={16} color="#FFFFFF" />
-                <Text style={styles.photoPrimaryText}>Ubah Foto Profil</Text>
+                {isUploadingAvatar ? (
+                  <>
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                    <Text style={styles.photoPrimaryText}>Mengunggah...</Text>
+                  </>
+                ) : (
+                  <>
+                    <Ionicons name="image-outline" size={16} color="#FFFFFF" />
+                    <Text style={styles.photoPrimaryText}>
+                      Ubah Foto Profil
+                    </Text>
+                  </>
+                )}
               </Pressable>
 
-              {profileImage !== null && (
+              {avatarUrl !== null && (
                 <Pressable
                   style={({ pressed }) => [
                     styles.photoRemoveBtn,
+                    (isUploadingAvatar || isRemovingAvatar) &&
+                      styles.disabledBtn,
                     pressed && styles.pressed,
                   ]}
                   onPress={handleRemoveProfileImage}
+                  disabled={isUploadingAvatar || isRemovingAvatar}
                 >
-                  <Ionicons name="trash-outline" size={16} color="#DC2626" />
-                  <Text style={styles.photoRemoveText}>Hapus Foto</Text>
+                  {isRemovingAvatar ? (
+                    <ActivityIndicator size="small" color="#DC2626" />
+                  ) : (
+                    <>
+                      <Ionicons
+                        name="trash-outline"
+                        size={16}
+                        color="#DC2626"
+                      />
+                      <Text style={styles.photoRemoveText}>Hapus Foto</Text>
+                    </>
+                  )}
                 </Pressable>
               )}
             </View>

@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ComponentRef, useRef, useState } from "react";
 import {
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -44,6 +45,12 @@ export default function BerandaTabScreen() {
     typeof callsignMeta === "string" && callsignMeta.trim().length > 0
       ? callsignMeta.trim()
       : user?.email?.split("@")[0] || "Member";
+
+  const avatarUrlMeta = user?.user_metadata?.avatar_url;
+  const avatarUrl =
+    typeof avatarUrlMeta === "string" && avatarUrlMeta.trim().length > 0
+      ? avatarUrlMeta.trim()
+      : null;
 
   const scrollToPaket = () => {
     const targetY = paketY > 0 ? paketY : 420;
@@ -152,11 +159,19 @@ export default function BerandaTabScreen() {
                 onPress={() => router.push("/(app)/(tabs)/akun")}
                 hitSlop={8}
               >
-                <Ionicons
-                  name="person-circle-outline"
-                  size={24}
-                  color="#FFFFFF"
-                />
+                {avatarUrl !== null ? (
+                  <Image
+                    source={{ uri: avatarUrl }}
+                    style={styles.headerAvatarImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Ionicons
+                    name="person-circle-outline"
+                    size={24}
+                    color="#FFFFFF"
+                  />
+                )}
               </Pressable>
             </View>
 
@@ -344,6 +359,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#0071DC",
     alignItems: "center",
     justifyContent: "center",
+  },
+  headerAvatarImage: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1.5,
+    borderColor: "#FFFFFF",
   },
   memberStrip: {
     flexDirection: "row",
