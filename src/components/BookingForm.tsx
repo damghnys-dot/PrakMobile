@@ -286,49 +286,6 @@ export default function BookingForm({
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <View style={styles.cardHeaderIcon}>
-              <Ionicons name="person-outline" size={18} color="#0194F3" />
-            </View>
-            <View style={styles.cardHeaderText}>
-              <Text style={styles.cardTitle}>Data Penyewa</Text>
-              <Text style={styles.cardSubtitle}>
-                Informasi kontak untuk konfirmasi pemesanan
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Nama Penyewa</Text>
-            <View style={styles.inputWithIcon}>
-              <Ionicons name="person-outline" size={18} color="#64748B" />
-              <TextInput
-                style={styles.textInputFlex}
-                placeholder="Masukkan nama lengkap"
-                placeholderTextColor="#94A3B8"
-                value={nama}
-                onChangeText={setNama}
-              />
-            </View>
-          </View>
-
-          <View style={styles.inputGroupLast}>
-            <Text style={styles.label}>Nomor WhatsApp</Text>
-            <View style={styles.inputWithIcon}>
-              <Ionicons name="call-outline" size={18} color="#64748B" />
-              <TextInput
-                style={styles.textInputFlex}
-                placeholder="Contoh: 081234567890"
-                placeholderTextColor="#94A3B8"
-                value={whatsapp}
-                onChangeText={setWhatsapp}
-                keyboardType="phone-pad"
-              />
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <View style={styles.cardHeaderIcon}>
               <Ionicons name="game-controller-outline" size={18} color="#0194F3" />
             </View>
             <View style={styles.cardHeaderText}>
@@ -461,6 +418,49 @@ export default function BookingForm({
                 {paketTerpilih.namaPaket})
               </Text>
             )}
+          </View>
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={styles.cardHeaderIcon}>
+              <Ionicons name="person-outline" size={18} color="#0194F3" />
+            </View>
+            <View style={styles.cardHeaderText}>
+              <Text style={styles.cardTitle}>Data Penyewa</Text>
+              <Text style={styles.cardSubtitle}>
+                Informasi kontak untuk konfirmasi pemesanan
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Nama Penyewa</Text>
+            <View style={styles.inputWithIcon}>
+              <Ionicons name="person-outline" size={18} color="#64748B" />
+              <TextInput
+                style={styles.textInputFlex}
+                placeholder="Masukkan nama lengkap"
+                placeholderTextColor="#94A3B8"
+                value={nama}
+                onChangeText={setNama}
+              />
+            </View>
+          </View>
+
+          <View style={styles.inputGroupLast}>
+            <Text style={styles.label}>Nomor WhatsApp</Text>
+            <View style={styles.inputWithIcon}>
+              <Ionicons name="call-outline" size={18} color="#64748B" />
+              <TextInput
+                style={styles.textInputFlex}
+                placeholder="Contoh: 081234567890"
+                placeholderTextColor="#94A3B8"
+                value={whatsapp}
+                onChangeText={setWhatsapp}
+                keyboardType="phone-pad"
+              />
+            </View>
           </View>
         </View>
 
