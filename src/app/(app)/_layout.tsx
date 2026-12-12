@@ -24,6 +24,10 @@ export default function AppLayout() {
           name="tentang"
           options={{ title: "Tentang TRIO PlayStation" }}
         />
+        <Stack.Screen
+          name="admin"
+          options={{ title: "Dashboard Admin" }}
+        />
       </Stack>
     </RentalProvider>
   );

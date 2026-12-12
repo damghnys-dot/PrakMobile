@@ -1,3 +1,5 @@
+import * as Haptics from "expo-haptics";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -12,19 +14,35 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { UserRole } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
 
+const ADMIN_SECRET_CODE = "ADMIN2026";
+
 export default function LoginScreen() {
+  const router = useRouter();
+
+  const [selectedRole, setSelectedRole] = useState<UserRole>("user");
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [callsign, setCallsign] = useState<string>("");
-  //const [phone, setPhone] = useState<string>("");
+  const [adminCode, setAdminCode] = useState<string>("");
   const [isRegistering, setIsRegistering] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
-  const handleToggleMode = () => {
+  const isAdmin = selectedRole === "admin";
+
+  const handleSelectRole = async (role: UserRole) => {
+    await Haptics.selectionAsync();
+    setSelectedRole(role);
+    setErrorMsg(null);
+    setInfoMsg(null);
+  };
+
+  const handleToggleMode = async () => {
+    await Haptics.selectionAsync();
     setIsRegistering((prev) => !prev);
     setErrorMsg(null);
     setInfoMsg(null);
@@ -40,16 +58,29 @@ export default function LoginScreen() {
     setInfoMsg(null);
 
     if (!trimmedEmail || !password) {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setErrorMsg("Email dan kata sandi wajib diisi.");
       return;
     }
 
     if (isRegistering && !trimmedCallsign) {
-      setErrorMsg("Nama Member wajib diisi saat mendaftar.");
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      setErrorMsg(
+        isAdmin
+          ? "Nama Admin wajib diisi saat mendaftar."
+          : "Nama Member wajib diisi saat mendaftar."
+      );
+      return;
+    }
+
+    if (isRegistering && isAdmin && adminCode.trim() !== ADMIN_SECRET_CODE) {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      setErrorMsg("Kode Registrasi Admin tidak valid. (Gunakan: ADMIN2026)");
       return;
     }
 
     if (password.length < 6) {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setErrorMsg("Kata sandi minimal 6 karakter.");
       return;
     }
@@ -64,35 +95,58 @@ export default function LoginScreen() {
           options: {
             data: {
               callsign: trimmedCallsign,
-              //phone: phone.trim(),
+              role: selectedRole,
             },
           },
         });
 
         if (error) {
+          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
           setErrorMsg(error.message);
           return;
         }
 
+        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
         if (!data.session) {
           setInfoMsg(
-            "Pendaftaran berhasil. Silakan periksa email Anda untuk verifikasi akun sebelum masuk.",
+            `Pendaftaran akun ${isAdmin ? "Admin" : "Member"} berhasil. Silakan periksa email Anda untuk verifikasi sebelum masuk.`
           );
           setIsRegistering(false);
           setPassword("");
+          setAdminCode("");
+        } else {
+          router.replace(isAdmin ? "/(app)/admin" : "/(app)/(tabs)");
         }
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email: trimmedEmail,
           password,
         });
 
         if (error) {
+          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
           setErrorMsg(error.message);
           return;
         }
+
+        const accountRole: UserRole =
+          data.user?.user_metadata?.role === "admin" ? "admin" : "user";
+
+        if (isAdmin && accountRole !== "admin") {
+          await supabase.auth.signOut();
+          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+          setErrorMsg(
+            "Akun ini terdaftar sebagai Member biasa, bukan akun Admin."
+          );
+          return;
+        }
+
+        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        router.replace(accountRole === "admin" ? "/(app)/admin" : "/(app)/(tabs)");
       }
     } catch (err: unknown) {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       if (err instanceof Error) {
         setErrorMsg(err.message);
       } else {
@@ -104,7 +158,12 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        isAdmin ? styles.safeAreaAdmin : styles.safeAreaUser,
+      ]}
+    >
       <StatusBar barStyle="light-content" />
       <KeyboardAvoidingView
         style={styles.flex}
@@ -116,18 +175,78 @@ export default function LoginScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.heroHeader}>
-            <Text style={styles.brandBadge}>PORTAL MEMBER</Text>
+            <Text
+              style={[
+                styles.brandBadge,
+                isAdmin ? styles.brandBadgeAdmin : styles.brandBadgeUser,
+              ]}
+            >
+              {isAdmin ? "PORTAL ADMINISTRATOR" : "PORTAL MEMBER"}
+            </Text>
             <Text style={styles.brandTitle}>TRIO PlayStation</Text>
             <Text style={styles.brandSubtitle}>
-              {isRegistering
-                ? "Daftar akun member baru untuk mulai booking konsol PlayStation."
-                : "Masuk ke akun member Anda untuk mengakses layanan rental."}
+              {isAdmin
+                ? isRegistering
+                  ? "Buat akun pengelola untuk memantau unit dan konfirmasi pesanan."
+                  : "Masuk ke panel admin untuk mengelola pesanan rental PlayStation."
+                : isRegistering
+                  ? "Daftar akun member baru untuk mulai booking konsol PlayStation."
+                  : "Masuk ke akun member Anda untuk mengakses layanan rental."}
             </Text>
           </View>
 
-          <View style={styles.card}>
-            <Text style={styles.formTitle}>
-              {isRegistering ? "Daftar Member Baru" : "Masuk Akun Member"}
+          <View style={[styles.card, isAdmin && styles.cardAdmin]}>
+            <View
+              style={[
+                styles.roleSwitcher,
+                isAdmin ? styles.roleSwitcherAdmin : styles.roleSwitcherUser,
+              ]}
+            >
+              <TouchableOpacity
+                style={[styles.roleTab, !isAdmin && styles.roleTabActiveUser]}
+                onPress={() => handleSelectRole("user")}
+                disabled={loading}
+                activeOpacity={0.85}
+              >
+                <Text
+                  style={[
+                    styles.roleTabText,
+                    !isAdmin
+                      ? styles.roleTabTextActive
+                      : styles.roleTabTextInactiveAdmin,
+                  ]}
+                >
+                  Member / Penyewa
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.roleTab, isAdmin && styles.roleTabActiveAdmin]}
+                onPress={() => handleSelectRole("admin")}
+                disabled={loading}
+                activeOpacity={0.85}
+              >
+                <Text
+                  style={[
+                    styles.roleTabText,
+                    isAdmin
+                      ? styles.roleTabTextActive
+                      : styles.roleTabTextInactiveUser,
+                  ]}
+                >
+                  Admin Pengelola
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={[styles.formTitle, isAdmin && styles.formTitleAdmin]}>
+              {isAdmin
+                ? isRegistering
+                  ? "Daftar Akun Admin"
+                  : "Masuk Panel Admin"
+                : isRegistering
+                  ? "Daftar Member Baru"
+                  : "Masuk Akun Member"}
             </Text>
 
             {errorMsg && (
@@ -162,13 +281,15 @@ export default function LoginScreen() {
             )}
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Email</Text>
+              <Text style={[styles.label, isAdmin && styles.labelAdmin]}>
+                Email {isAdmin ? "Admin" : ""}
+              </Text>
               <TextInput
-                style={styles.input}
+                style={[styles.input, isAdmin && styles.inputAdmin]}
                 value={email}
                 onChangeText={setEmail}
                 placeholder="contoh@email.com"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={isAdmin ? "#64748B" : "#94A3B8"}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -177,13 +298,15 @@ export default function LoginScreen() {
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Kata Sandi</Text>
+              <Text style={[styles.label, isAdmin && styles.labelAdmin]}>
+                Kata Sandi
+              </Text>
               <TextInput
-                style={styles.input}
+                style={[styles.input, isAdmin && styles.inputAdmin]}
                 value={password}
                 onChangeText={setPassword}
                 placeholder="Minimal 6 karakter"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={isAdmin ? "#64748B" : "#94A3B8"}
                 secureTextEntry
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -191,9 +314,27 @@ export default function LoginScreen() {
               />
             </View>
 
+            {isRegistering && isAdmin && (
+              <View style={styles.fieldGroup}>
+                <Text style={[styles.label, isAdmin && styles.labelAdmin]}>
+                  Kode Registrasi Admin
+                </Text>
+                <TextInput
+                  style={[styles.input, styles.inputAdmin]}
+                  value={adminCode}
+                  onChangeText={setAdminCode}
+                  placeholder="Masukkan kode admin (ADMIN2026)"
+                  placeholderTextColor="#64748B"
+                  autoCapitalize="characters"
+                  editable={!loading}
+                />
+              </View>
+            )}
+
             <TouchableOpacity
               style={[
                 styles.submitButton,
+                isAdmin ? styles.submitButtonAdmin : styles.submitButtonUser,
                 loading && styles.submitButtonDisabled,
               ]}
               onPress={handleSubmit}
@@ -207,7 +348,13 @@ export default function LoginScreen() {
                 </View>
               ) : (
                 <Text style={styles.submitButtonText}>
-                  {isRegistering ? "Daftar Member Baru" : "Masuk ke Aplikasi"}
+                  {isRegistering
+                    ? isAdmin
+                      ? "Buat Akun Admin"
+                      : "Daftar Member Baru"
+                    : isAdmin
+                      ? "Masuk Dashboard Admin"
+                      : "Masuk ke Aplikasi"}
                 </Text>
               )}
             </TouchableOpacity>
@@ -218,10 +365,15 @@ export default function LoginScreen() {
               disabled={loading}
               activeOpacity={0.7}
             >
-              <Text style={styles.switchLinkText}>
+              <Text
+                style={[
+                  styles.switchLinkText,
+                  isAdmin && styles.switchLinkTextAdmin,
+                ]}
+              >
                 {isRegistering
                   ? "Sudah punya akun? Masuk di sini"
-                  : "Belum punya akun? Daftar di sini"}
+                  : `Belum punya akun ${isAdmin ? "Admin" : "Member"}? Daftar di sini`}
               </Text>
             </TouchableOpacity>
           </View>
@@ -234,7 +386,12 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+  },
+  safeAreaUser: {
     backgroundColor: "#003087",
+  },
+  safeAreaAdmin: {
+    backgroundColor: "#0F172A",
   },
   flex: {
     flex: 1,
@@ -250,8 +407,6 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   brandBadge: {
-    backgroundColor: "rgba(255, 255, 255, 0.16)",
-    color: "#E0F2FE",
     fontSize: 11,
     fontWeight: "800",
     letterSpacing: 1.4,
@@ -260,6 +415,14 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     marginBottom: 12,
     overflow: "hidden",
+  },
+  brandBadgeUser: {
+    backgroundColor: "rgba(255, 255, 255, 0.16)",
+    color: "#E0F2FE",
+  },
+  brandBadgeAdmin: {
+    backgroundColor: "rgba(220, 38, 38, 0.25)",
+    color: "#FCA5A5",
   },
   brandTitle: {
     fontSize: 28,
@@ -289,12 +452,57 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 8,
   },
+  cardAdmin: {
+    backgroundColor: "#1E293B",
+    borderWidth: 1,
+    borderColor: "#334155",
+  },
+  roleSwitcher: {
+    flexDirection: "row",
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: 18,
+  },
+  roleSwitcherUser: {
+    backgroundColor: "#F1F5F9",
+  },
+  roleSwitcherAdmin: {
+    backgroundColor: "#0F172A",
+  },
+  roleTab: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 9,
+    alignItems: "center",
+  },
+  roleTabActiveUser: {
+    backgroundColor: "#0071DC",
+  },
+  roleTabActiveAdmin: {
+    backgroundColor: "#DC2626",
+  },
+  roleTabText: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  roleTabTextActive: {
+    color: "#FFFFFF",
+  },
+  roleTabTextInactiveUser: {
+    color: "#475569",
+  },
+  roleTabTextInactiveAdmin: {
+    color: "#94A3B8",
+  },
   formTitle: {
     fontSize: 20,
     fontWeight: "800",
     color: "#003087",
     textAlign: "center",
     marginBottom: 18,
+  },
+  formTitleAdmin: {
+    color: "#F8FAFC",
   },
   errorBox: {
     backgroundColor: "#FEF2F2",
@@ -343,6 +551,9 @@ const styles = StyleSheet.create({
     color: "#1E293B",
     marginBottom: 6,
   },
+  labelAdmin: {
+    color: "#CBD5E1",
+  },
   input: {
     backgroundColor: "#F8FAFC",
     borderWidth: 1.5,
@@ -353,17 +564,26 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#0F172A",
   },
+  inputAdmin: {
+    backgroundColor: "#0F172A",
+    borderColor: "#334155",
+    color: "#F8FAFC",
+  },
   submitButton: {
-    backgroundColor: "#0071DC",
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 8,
   },
+  submitButtonUser: {
+    backgroundColor: "#0071DC",
+  },
+  submitButtonAdmin: {
+    backgroundColor: "#DC2626",
+  },
   submitButtonDisabled: {
-    backgroundColor: "#6495ED",
-    opacity: 0.85,
+    opacity: 0.75,
   },
   loadingRow: {
     flexDirection: "row",
@@ -384,5 +604,8 @@ const styles = StyleSheet.create({
     color: "#003087",
     fontSize: 13,
     fontWeight: "700",
+  },
+  switchLinkTextAdmin: {
+    color: "#FCA5A5",
   },
 });
