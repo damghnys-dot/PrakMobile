@@ -44,6 +44,7 @@ export default function BookingScreen() {
     setBookingResult(data);
 
     if (!user) {
+      setSaveError("Sesi pengguna tidak ditemukan. Silakan masuk kembali.");
       return;
     }
 
@@ -86,38 +87,54 @@ export default function BookingScreen() {
         {bookingResult ? (
           <View style={styles.resultWrapper}>
             <View style={styles.successCard}>
-              <View style={styles.successIconCircle}>
-                <Ionicons name="checkmark-circle" size={44} color="#16A34A" />
-              </View>
-
-              <Text style={styles.successTitle}>Booking Berhasil Dibuat</Text>
-              <Text style={styles.successSubtitle}>
-                Detail pesanan rental Anda telah tercatat.
-              </Text>
-
-              {savingBooking && (
-                <View style={styles.syncBanner}>
-                  <ActivityIndicator size="small" color="#0194F3" />
-                  <Text style={styles.syncBannerText}>
-                    Menyimpan pesanan ke database cloud...
+              {savingBooking ? (
+                <>
+                  <View style={styles.loadingIconCircle}>
+                    <ActivityIndicator size="large" color="#0194F3" />
+                  </View>
+                  <Text style={styles.successTitle}>Menyimpan Pesanan...</Text>
+                  <Text style={styles.successSubtitle}>
+                    Mohon tunggu, sedang mengirim data pesanan ke server.
                   </Text>
-                </View>
-              )}
-
-              {cloudSaved && !savingBooking && (
-                <View style={styles.cloudSavedBanner}>
-                  <Ionicons name="cloud-done" size={18} color="#15803D" />
-                  <Text style={styles.cloudSavedText}>
-                    Pesanan tersimpan di akun cloud Anda.
+                </>
+              ) : saveError ? (
+                <>
+                  <View style={styles.errorIconCircle}>
+                    <Ionicons name="alert-circle" size={44} color="#DC2626" />
+                  </View>
+                  <Text style={styles.errorTitle}>Booking Gagal Disimpan</Text>
+                  <Text style={styles.successSubtitle}>
+                    Pesanan gagal disimpan ke database. Silakan coba lagi.
                   </Text>
-                </View>
-              )}
-
-              {saveError && !savingBooking && (
-                <View style={styles.errorBanner}>
-                  <Ionicons name="alert-circle" size={18} color="#DC2626" />
-                  <Text style={styles.errorBannerText}>{saveError}</Text>
-                </View>
+                  <View style={styles.errorBanner}>
+                    <Ionicons name="warning-outline" size={18} color="#DC2626" />
+                    <Text style={styles.errorBannerText}>{saveError}</Text>
+                  </View>
+                </>
+              ) : (
+                <>
+                  <View style={styles.successIconCircle}>
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={44}
+                      color="#16A34A"
+                    />
+                  </View>
+                  <Text style={styles.successTitle}>
+                    Booking Berhasil Dibuat
+                  </Text>
+                  <Text style={styles.successSubtitle}>
+                    Detail pesanan rental Anda telah tercatat.
+                  </Text>
+                  {cloudSaved && (
+                    <View style={styles.cloudSavedBanner}>
+                      <Ionicons name="cloud-done" size={18} color="#15803D" />
+                      <Text style={styles.cloudSavedText}>
+                        Pesanan tersimpan di akun cloud Anda.
+                      </Text>
+                    </View>
+                  )}
+                </>
               )}
 
               <View style={styles.detailBox}>
@@ -170,33 +187,81 @@ export default function BookingScreen() {
               </View>
 
               <View style={styles.actionGroup}>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.primaryButton,
-                    pressed && styles.pressedScale,
-                  ]}
-                  onPress={() => router.replace("/(app)/(tabs)/pesanan")}
-                  disabled={savingBooking}
-                >
-                  <Ionicons name="receipt-outline" size={18} color="#FFFFFF" />
-                  <Text style={styles.primaryButtonText}>
-                    Lihat Pesanan Saya
-                  </Text>
-                </Pressable>
+                {saveError && !savingBooking ? (
+                  <>
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.retryButton,
+                        pressed && styles.pressedScale,
+                      ]}
+                      onPress={() => handleBookingSuccess(bookingResult)}
+                    >
+                      <Ionicons
+                        name="refresh-outline"
+                        size={18}
+                        color="#FFFFFF"
+                      />
+                      <Text style={styles.primaryButtonText}>Coba Lagi</Text>
+                    </Pressable>
 
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.secondaryButton,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={() => router.replace("/(app)/(tabs)")}
-                  disabled={savingBooking}
-                >
-                  <Ionicons name="home-outline" size={18} color="#0071DC" />
-                  <Text style={styles.secondaryButtonText}>
-                    Kembali ke Beranda
-                  </Text>
-                </Pressable>
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.secondaryButton,
+                        pressed && styles.pressed,
+                      ]}
+                      onPress={() => {
+                        setBookingResult(null);
+                        setSaveError(null);
+                        setCloudSaved(false);
+                      }}
+                    >
+                      <Ionicons
+                        name="arrow-back-outline"
+                        size={18}
+                        color="#0071DC"
+                      />
+                      <Text style={styles.secondaryButtonText}>
+                        Kembali ke Form
+                      </Text>
+                    </Pressable>
+                  </>
+                ) : (
+                  <>
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.primaryButton,
+                        savingBooking && styles.disabledButton,
+                        pressed && styles.pressedScale,
+                      ]}
+                      onPress={() => router.replace("/(app)/(tabs)/pesanan")}
+                      disabled={savingBooking}
+                    >
+                      <Ionicons
+                        name="receipt-outline"
+                        size={18}
+                        color="#FFFFFF"
+                      />
+                      <Text style={styles.primaryButtonText}>
+                        Lihat Pesanan Saya
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.secondaryButton,
+                        savingBooking && styles.disabledButton,
+                        pressed && styles.pressed,
+                      ]}
+                      onPress={() => router.replace("/(app)/(tabs)")}
+                      disabled={savingBooking}
+                    >
+                      <Ionicons name="home-outline" size={18} color="#0071DC" />
+                      <Text style={styles.secondaryButtonText}>
+                        Kembali ke Beranda
+                      </Text>
+                    </Pressable>
+                  </>
+                )}
               </View>
             </View>
           </View>
@@ -239,6 +304,24 @@ const styles = StyleSheet.create({
     borderColor: "#E2E8F0",
     alignItems: "center",
   },
+  loadingIconCircle: {
+    width: 68,
+    height: 68,
+    borderRadius: 999,
+    backgroundColor: "#EBF5FF",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  errorIconCircle: {
+    width: 68,
+    height: 68,
+    borderRadius: 999,
+    backgroundColor: "#FEF2F2",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
   successIconCircle: {
     width: 68,
     height: 68,
@@ -254,29 +337,18 @@ const styles = StyleSheet.create({
     color: "#0F172A",
     textAlign: "center",
   },
+  errorTitle: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#DC2626",
+    textAlign: "center",
+  },
   successSubtitle: {
     fontSize: 13,
     color: "#64748B",
     textAlign: "center",
     marginTop: 4,
     marginBottom: 16,
-  },
-  syncBanner: {
-    width: "100%",
-    backgroundColor: "#EBF5FF",
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-    borderRadius: 10,
-    padding: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 14,
-  },
-  syncBannerText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#0071DC",
   },
   cloudSavedBanner: {
     width: "100%",
@@ -372,6 +444,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+  },
+  retryButton: {
+    backgroundColor: "#DC2626",
+    borderRadius: 12,
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  disabledButton: {
+    opacity: 0.6,
   },
   primaryButtonText: {
     color: "#FFFFFF",

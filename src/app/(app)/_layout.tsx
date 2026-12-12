@@ -9,6 +9,7 @@ export default function AppLayout() {
           headerStyle: { backgroundColor: "#0194F3" },
           headerTintColor: "#FFFFFF",
           headerTitleStyle: { fontWeight: "700" },
+          headerBackTitle: "Kembali",
           headerShadowVisible: false,
         }}
       >
