@@ -192,7 +192,6 @@ export const BerandaRental: React.FC<BerandaRentalProps> = ({
           {filteredPaket.map((paket) => {
             const isPS5 = paket.konsol === "PS5";
             const isSelected = currentSelectedId === paket.id;
-            const highlightFitur = paket.fitur.slice(0, 2).join(" • ");
 
             return (
               <Pressable
@@ -256,19 +255,6 @@ export const BerandaRental: React.FC<BerandaRentalProps> = ({
                 <View style={styles.cardBody}>
                   <Text style={styles.packageTitle} numberOfLines={2}>
                     {paket.namaPaket}
-                  </Text>
-
-                  <View style={styles.ratingRow}>
-                    <Ionicons name="star" size={12} color="#F59E0B" />
-                    <Text style={styles.ratingScore}>5.0/5.0</Text>
-                    <Text style={styles.durationText} numberOfLines={1}>
-                      {" • "}
-                      {paket.durasi}
-                    </Text>
-                  </View>
-
-                  <Text style={styles.featureHighlight} numberOfLines={1}>
-                    {highlightFitur}
                   </Text>
 
                   <View style={styles.priceBlock}>
@@ -451,36 +437,14 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   cardBody: {
-    padding: 10,
+    padding: 12,
   },
   packageTitle: {
     fontSize: 13,
     fontWeight: "700",
     color: "#0F172A",
-    lineHeight: 18,
-    minHeight: 36,
-    marginBottom: 5,
-  },
-  ratingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 4,
-  },
-  ratingScore: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: "#0194F3",
-    marginLeft: 3,
-  },
-  durationText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#64748B",
-    flexShrink: 1,
-  },
-  featureHighlight: {
-    fontSize: 11,
-    color: "#64748B",
+    lineHeight: 19,
+    minHeight: 38,
     marginBottom: 8,
   },
   priceBlock: {
