@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -303,11 +304,31 @@ export default function BookingForm({
               onPress={() => setShowPaket((prev) => !prev)}
             >
               <View style={styles.selectButtonLeft}>
-                <Ionicons
-                  name="hardware-chip-outline"
-                  size={18}
-                  color={paketTerpilih ? "#0194F3" : "#64748B"}
-                />
+                {paketTerpilih?.konsol === "Nintendo" ? (
+                  <MaterialCommunityIcons
+                    name="nintendo-switch"
+                    size={18}
+                    color="#0194F3"
+                  />
+                ) : paketTerpilih?.konsol === "Xbox" ? (
+                  <MaterialCommunityIcons
+                    name="microsoft-xbox"
+                    size={18}
+                    color="#0194F3"
+                  />
+                ) : paketTerpilih ? (
+                  <MaterialCommunityIcons
+                    name="sony-playstation"
+                    size={20}
+                    color="#0194F3"
+                  />
+                ) : (
+                  <Ionicons
+                    name="hardware-chip-outline"
+                    size={18}
+                    color="#64748B"
+                  />
+                )}
                 <Text
                   style={
                     paketTerpilih
@@ -318,7 +339,7 @@ export default function BookingForm({
                 >
                   {paketTerpilih
                     ? `${paketTerpilih.namaPaket} (${paketTerpilih.konsol})`
-                    : "Pilih paket PlayStation..."}
+                    : "Pilih paket konsol..."}
                 </Text>
               </View>
               <Ionicons
@@ -330,30 +351,38 @@ export default function BookingForm({
 
             {showPaket && (
               <View style={styles.packageList}>
-                {daftarPaket.map((paket) => {
-                  const isSelected = paketTerpilih?.id === paket.id;
-                  return (
-                    <Pressable
-                      key={paket.id}
-                      style={({ pressed }) => [
-                        styles.packageItem,
-                        isSelected && styles.packageItemSelected,
-                        pressed && styles.pressed,
-                      ]}
-                      onPress={() => handlePilihPaket(paket)}
-                    >
-                      <View style={styles.packageInfo}>
-                        <Text style={styles.packageName}>{paket.namaPaket}</Text>
-                        <Text style={styles.packageDetail}>
-                          {paket.konsol} • {paket.durasi}
+                <ScrollView
+                  style={styles.packageListScroll}
+                  nestedScrollEnabled={true}
+                  showsVerticalScrollIndicator={true}
+                >
+                  {daftarPaket.map((paket) => {
+                    const isSelected = paketTerpilih?.id === paket.id;
+                    return (
+                      <Pressable
+                        key={paket.id}
+                        style={({ pressed }) => [
+                          styles.packageItem,
+                          isSelected && styles.packageItemSelected,
+                          pressed && styles.pressed,
+                        ]}
+                        onPress={() => handlePilihPaket(paket)}
+                      >
+                        <View style={styles.packageInfo}>
+                          <Text style={styles.packageName}>
+                            {paket.namaPaket}
+                          </Text>
+                          <Text style={styles.packageDetail}>
+                            {paket.konsol} • {paket.durasi}
+                          </Text>
+                        </View>
+                        <Text style={styles.packagePrice}>
+                          {formatRupiah(paket.harga)} / hari
                         </Text>
-                      </View>
-                      <Text style={styles.packagePrice}>
-                        {formatRupiah(paket.harga)} / hari
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
               </View>
             )}
           </View>
@@ -781,6 +810,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: "hidden",
     backgroundColor: "#FFFFFF",
+  },
+  packageListScroll: {
+    maxHeight: 290,
   },
   packageItem: {
     paddingHorizontal: 12,

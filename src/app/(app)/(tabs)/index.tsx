@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ComponentRef, useRef, useState } from "react";
@@ -28,14 +28,25 @@ import {
 } from "../../../features/rental/BerandaRental";
 import { PaketRental } from "../../../types/rental";
 
-interface QuickMenuItem {
-  id: string;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  circleBg: string;
-  iconColor: string;
-  onPress: () => void;
-}
+type QuickMenuItem =
+  | {
+      id: string;
+      label: string;
+      iconFamily?: "ionicons";
+      icon: keyof typeof Ionicons.glyphMap;
+      circleBg: string;
+      iconColor: string;
+      onPress: () => void;
+    }
+  | {
+      id: string;
+      label: string;
+      iconFamily: "mci";
+      icon: keyof typeof MaterialCommunityIcons.glyphMap;
+      circleBg: string;
+      iconColor: string;
+      onPress: () => void;
+    };
 
 export default function BerandaTabScreen() {
   const router = useRouter();
@@ -75,9 +86,22 @@ export default function BerandaTabScreen() {
 
   const quickMenuItems: QuickMenuItem[] = [
     {
+      id: "ps3",
+      label: "Sewa PS3",
+      iconFamily: "mci",
+      icon: "sony-playstation",
+      circleBg: "#0891B2",
+      iconColor: "#FFFFFF",
+      onPress: () => {
+        setFilterKonsol("PS3");
+        scrollToPaket();
+      },
+    },
+    {
       id: "ps4",
       label: "Sewa PS4",
-      icon: "game-controller",
+      iconFamily: "mci",
+      icon: "sony-playstation",
       circleBg: "#1D4ED8",
       iconColor: "#FFFFFF",
       onPress: () => {
@@ -88,11 +112,36 @@ export default function BerandaTabScreen() {
     {
       id: "ps5",
       label: "Sewa PS5",
-      icon: "hardware-chip",
-      circleBg: "#0284C7",
+      iconFamily: "mci",
+      icon: "sony-playstation",
+      circleBg: "#0F172A",
       iconColor: "#FFFFFF",
       onPress: () => {
         setFilterKonsol("PS5");
+        scrollToPaket();
+      },
+    },
+    {
+      id: "nintendo",
+      label: "Nintendo",
+      iconFamily: "mci",
+      icon: "nintendo-switch",
+      circleBg: "#DC2626",
+      iconColor: "#FFFFFF",
+      onPress: () => {
+        setFilterKonsol("Nintendo");
+        scrollToPaket();
+      },
+    },
+    {
+      id: "xbox",
+      label: "Xbox",
+      iconFamily: "mci",
+      icon: "microsoft-xbox",
+      circleBg: "#15803D",
+      iconColor: "#FFFFFF",
+      onPress: () => {
+        setFilterKonsol("Xbox");
         scrollToPaket();
       },
     },
@@ -108,33 +157,17 @@ export default function BerandaTabScreen() {
       id: "katalog",
       label: "Katalog Game",
       icon: "disc",
-      circleBg: "#EFF6FF",
-      iconColor: "#0194F3",
+      circleBg: "#0284C7",
+      iconColor: "#FFFFFF",
       onPress: () => router.push("/(app)/(tabs)/katalog"),
     },
     {
       id: "pesanan",
       label: "Pesanan",
       icon: "receipt",
-      circleBg: "#FEF3C7",
-      iconColor: "#D97706",
+      circleBg: "#F59E0B",
+      iconColor: "#FFFFFF",
       onPress: () => router.push("/(app)/(tabs)/pesanan"),
-    },
-    {
-      id: "verifikasi",
-      label: "Verifikasi",
-      icon: "camera",
-      circleBg: "#ECFDF5",
-      iconColor: "#059669",
-      onPress: () => router.push("/(app)/kamera"),
-    },
-    {
-      id: "tentang",
-      label: "Tentang",
-      icon: "information-circle",
-      circleBg: "#F1F5F9",
-      iconColor: "#475569",
-      onPress: () => router.push("/(app)/tentang"),
     },
   ];
 
@@ -268,11 +301,19 @@ export default function BerandaTabScreen() {
                       { backgroundColor: item.circleBg },
                     ]}
                   >
-                    <Ionicons
-                      name={item.icon}
-                      size={21}
-                      color={item.iconColor}
-                    />
+                    {item.iconFamily === "mci" ? (
+                      <MaterialCommunityIcons
+                        name={item.icon}
+                        size={24}
+                        color={item.iconColor}
+                      />
+                    ) : (
+                      <Ionicons
+                        name={item.icon}
+                        size={21}
+                        color={item.iconColor}
+                      />
+                    )}
                   </View>
                   <Text style={styles.quickMenuLabel} numberOfLines={2}>
                     {item.label}
@@ -288,7 +329,7 @@ export default function BerandaTabScreen() {
               style={styles.searchInput}
               value={searchQuery}
               onChangeText={setSearchQuery}
-              placeholder="Cari PS4 Slim, PS4 Pro, PS5 Slim, PS5 Pro..."
+              placeholder="Cari PS5 Pro, Switch 2, Xbox Series X..."
               placeholderTextColor="#94A3B8"
               returnKeyType="search"
             />
@@ -401,10 +442,6 @@ const styles = StyleSheet.create({
     height: 30,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#E879F9",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.95,
-    shadowRadius: 8,
   },
   brandText: {
     color: "#FFFFFF",

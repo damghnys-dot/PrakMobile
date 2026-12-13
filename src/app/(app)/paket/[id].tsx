@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -11,7 +11,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DAFTAR_PAKET } from "../../../constants/rental";
 import { useRental } from "../../../context/RentalContext";
-import { PaketRental } from "../../../types/rental";
+import { PaketRental, TipeKonsol } from "../../../types/rental";
 
 const SYARAT_SEWA = [
   "Wajib menunjukkan kartu identitas asli (KTP/KTM) yang masih berlaku.",
@@ -25,6 +25,70 @@ interface ConsoleSpecs {
   controller: string;
   storage: string;
 }
+
+interface ConsoleDetailTheme {
+  bannerBg: string;
+  iconName: keyof typeof MaterialCommunityIcons.glyphMap;
+  watermarkColor: string;
+  watermarkSize: number;
+  centerSize: number;
+  badgeBg: string;
+  badgeText: string;
+  bannerLabel: string;
+}
+
+const CONSOLE_DETAIL_THEMES: Record<TipeKonsol, ConsoleDetailTheme> = {
+  PS5: {
+    bannerBg: "#0F172A",
+    iconName: "sony-playstation",
+    watermarkColor: "#1E293B",
+    watermarkSize: 118,
+    centerSize: 54,
+    badgeBg: "#0194F3",
+    badgeText: "#FFFFFF",
+    bannerLabel: "PLAYSTATION 5",
+  },
+  PS4: {
+    bannerBg: "#1E3A8A",
+    iconName: "sony-playstation",
+    watermarkColor: "#2563EB",
+    watermarkSize: 118,
+    centerSize: 54,
+    badgeBg: "#FCE7F3",
+    badgeText: "#BE185D",
+    bannerLabel: "PLAYSTATION 4",
+  },
+  PS3: {
+    bannerBg: "#155E75",
+    iconName: "sony-playstation",
+    watermarkColor: "#0E7490",
+    watermarkSize: 118,
+    centerSize: 54,
+    badgeBg: "#CFFAFE",
+    badgeText: "#155E75",
+    bannerLabel: "PLAYSTATION 3",
+  },
+  Nintendo: {
+    bannerBg: "#B91C1C",
+    iconName: "nintendo-switch",
+    watermarkColor: "#DC2626",
+    watermarkSize: 112,
+    centerSize: 48,
+    badgeBg: "#FEE2E2",
+    badgeText: "#991B1B",
+    bannerLabel: "NINTENDO SWITCH",
+  },
+  Xbox: {
+    bannerBg: "#14532D",
+    iconName: "microsoft-xbox",
+    watermarkColor: "#166534",
+    watermarkSize: 112,
+    centerSize: 48,
+    badgeBg: "#DCFCE7",
+    badgeText: "#166534",
+    bannerLabel: "XBOX CONSOLE",
+  },
+};
 
 const getConsoleSpecs = (namaPaket: string): ConsoleSpecs => {
   const lower = namaPaket.toLowerCase();
@@ -56,6 +120,106 @@ const getConsoleSpecs = (namaPaket: string): ConsoleSpecs => {
         "2 Stik DualShock 4 Wireless Original presisi dan nyaman untuk mabar",
       storage:
         "Penyimpanan luas terisi penuh koleksi game populer siap main",
+    };
+  }
+  if (lower.includes("ps3 super slim")) {
+    return {
+      visual:
+        "Output Full HD 1080p HDMI jernih dengan bodi ringkas paling ringan dan suara kipas super senyap",
+      controller:
+        "2 Stik DualShock 3 Wireless Original responsif dan nyaman untuk bermain bersama",
+      storage:
+        "Storage 500 GB terisi penuh koleksi game populer, bola, balap, dan klasik siap main",
+    };
+  }
+  if (lower.includes("ps3")) {
+    return {
+      visual:
+        "Output Full HD 1080p HDMI stabil dengan unit tangguh, awet, dan hemat daya listrik",
+      controller:
+        "2 Stik DualShock 3 Wireless Original lengkap dengan kabel HDMI dan kabel power",
+      storage:
+        "Full koleksi game klasik favorit serta game bola (PES/FIFA) siap langsung dimainkan",
+    };
+  }
+  if (lower.includes("switch 2")) {
+    return {
+      visual:
+        "Layar 7.9 Inci 1080p 120Hz HDR tajam serta mendukung output TV hingga resolusi 4K via Dock",
+      controller:
+        "Joy-Con 2 magnetik generasi baru yang presisi, nyaman digenggam, dan mendukung mode multiplayer",
+      storage:
+        "Storage internal 256 GB super cepat dengan akses koleksi game eksklusif Nintendo Switch 2",
+    };
+  }
+  if (lower.includes("switch oled")) {
+    return {
+      visual:
+        "Layar OLED 7 Inci dengan kontras warna pekat dan hidup, mendukung mode TV, Tabletop, dan Handheld",
+      controller:
+        "2 Joy-Con Original lengkap dengan Grip dan Strap siap dipakai main berdua atau keluarga",
+      storage:
+        "Storage internal 64 GB plus Dock berport LAN untuk koneksi stabil dan koleksi game favorit",
+    };
+  }
+  if (lower.includes("switch gen 2")) {
+    return {
+      visual:
+        "Layar sentuh 6.2 Inci hemat baterai dengan dukungan Dock TV 1080p dan kabel HDMI lengkap",
+      controller:
+        "2 Joy-Con yang bisa dilepas untuk mode co-op santai bersama teman maupun keluarga",
+      storage:
+        "Terisi koleksi game keluarga dan petualangan Nintendo populer yang langsung siap dimainkan",
+    };
+  }
+  if (lower.includes("switch lite")) {
+    return {
+      visual:
+        "Layar sentuh 5.5 Inci jernih dalam bodi handheld ringkas berbobot hanya 275 gram",
+      controller:
+        "Kontroler terintegrasi ergonomis dengan D-pad klasik, ideal dibawa bepergian",
+      storage:
+        "Full game populer terinstal lengkap dengan charger USB-C dan pouch travel pelindung",
+    };
+  }
+  if (lower.includes("ally x")) {
+    return {
+      visual:
+        "Handheld gaming bertenaga Ryzen AI Z2 Extreme dengan layar 7 Inci 1080p 120Hz dan baterai 80Wh",
+      controller:
+        "Kontroler ergonomis kelas konsol dengan trigger presisi untuk performa game AAA maksimal",
+      storage:
+        "RAM 24 GB dan SSD 1 TB berkecepatan tinggi dengan akses penuh Xbox Game Pass dan PC Games",
+    };
+  }
+  if (lower.includes("ally")) {
+    return {
+      visual:
+        "Handheld resmi kolaborasi Xbox x ASUS berlayar 7 Inci Full HD 1080p 120Hz super mulus",
+      controller:
+        "Tata letak tombol khas Xbox nyaman digenggam untuk sesi bermain portabel jangka panjang",
+      storage:
+        "RAM 16 GB dan SSD 512 GB terintegrasi dengan koleksi Xbox Game Pass serta PC Games",
+    };
+  }
+  if (lower.includes("series x")) {
+    return {
+      visual:
+        "Native 4K hingga 120fps dengan dukungan hardware Ray Tracing untuk tampilan visual paling tajam",
+      controller:
+        "2 Stik Wireless Xbox Original ergonomis dengan respons rendah untuk pengalaman mabar optimal",
+      storage:
+        "SSD NVMe 1 TB dengan fitur Quick Resume dan akses penuh ke ribuan judul Xbox Game Pass",
+    };
+  }
+  if (lower.includes("series s")) {
+    return {
+      visual:
+        "Resolusi 1440p hingga 120fps dalam desain konsol putih minimalis yang ringkas dan senyap",
+      controller:
+        "2 Stik Wireless Xbox Original siap main bersama teman untuk game bola, aksi, dan co-op",
+      storage:
+        "SSD cepat dengan loading singkat serta akses koleksi game pilihan di Xbox Game Pass",
     };
   }
   return {
@@ -118,7 +282,7 @@ export default function DetailPaketScreen() {
     );
   }
 
-  const isPS5 = paket.konsol.toUpperCase().includes("PS5");
+  const theme = CONSOLE_DETAIL_THEMES[paket.konsol];
   const consoleSpecs = getConsoleSpecs(paket.namaPaket);
   const bottomBarPadding = insets.bottom > 0 ? insets.bottom : 14;
 
@@ -137,29 +301,24 @@ export default function DetailPaketScreen() {
         <View style={styles.container}>
           <View style={styles.heroCard}>
             <View
-              style={[
-                styles.visualBanner,
-                isPS5 ? styles.bannerPS5 : styles.bannerPS4,
-              ]}
+              style={[styles.visualBanner, { backgroundColor: theme.bannerBg }]}
             >
               <View style={styles.bannerBgIcon}>
-                <Ionicons
-                  name={isPS5 ? "hardware-chip" : "game-controller"}
-                  size={112}
-                  color={isPS5 ? "#1E293B" : "#2563EB"}
+                <MaterialCommunityIcons
+                  name={theme.iconName}
+                  size={theme.watermarkSize}
+                  color={theme.watermarkColor}
                 />
               </View>
 
               <View style={styles.bannerCenter}>
-                <Ionicons
-                  name={
-                    isPS5 ? "hardware-chip-outline" : "game-controller-outline"
-                  }
-                  size={44}
+                <MaterialCommunityIcons
+                  name={theme.iconName}
+                  size={theme.centerSize}
                   color="#FFFFFF"
                 />
                 <Text style={styles.bannerConsoleLabel}>
-                  PLAYSTATION {isPS5 ? "5" : "4"}
+                  {theme.bannerLabel}
                 </Text>
               </View>
 
@@ -167,15 +326,13 @@ export default function DetailPaketScreen() {
                 <View
                   style={[
                     styles.consoleBadge,
-                    isPS5 ? styles.consoleBadgePS5 : styles.consoleBadgePS4,
+                    { backgroundColor: theme.badgeBg },
                   ]}
                 >
                   <Text
                     style={[
                       styles.consoleBadgeText,
-                      isPS5
-                        ? styles.consoleBadgeTextPS5
-                        : styles.consoleBadgeTextPS4,
+                      { color: theme.badgeText },
                     ]}
                   >
                     {paket.konsol}
@@ -367,12 +524,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-  bannerPS5: {
-    backgroundColor: "#0F172A",
-  },
-  bannerPS4: {
-    backgroundColor: "#1E3A8A",
-  },
   bannerBgIcon: {
     position: "absolute",
     right: -12,
@@ -400,21 +551,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  consoleBadgePS5: {
-    backgroundColor: "#0194F3",
-  },
-  consoleBadgePS4: {
-    backgroundColor: "#FCE7F3",
-  },
   consoleBadgeText: {
     fontSize: 11,
     fontWeight: "800",
-  },
-  consoleBadgeTextPS5: {
-    color: "#FFFFFF",
-  },
-  consoleBadgeTextPS4: {
-    color: "#BE185D",
   },
   durationBadge: {
     flexDirection: "row",

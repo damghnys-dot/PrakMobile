@@ -66,7 +66,17 @@ export default function AdminDashboardScreen() {
           penyewa: row.customer_name || row.nama_penyewa || "Member TRIO",
           whatsapp: row.whatsapp || row.phone || "-",
           paket: paketNama,
-          konsol: String(paketNama).toUpperCase().includes("PS5") ? "PS5" : "PS4",
+          konsol: String(paketNama).toUpperCase().includes("PS5")
+            ? "PS5"
+            : String(paketNama).toUpperCase().includes("PS3")
+              ? "PS3"
+              : String(paketNama).toUpperCase().includes("NINTENDO") ||
+                  String(paketNama).toUpperCase().includes("SWITCH")
+                ? "Nintendo"
+                : String(paketNama).toUpperCase().includes("XBOX") ||
+                    String(paketNama).toUpperCase().includes("ALLY")
+                  ? "Xbox"
+                  : "PS4",
           durasi: `${row.durasi_hari || 1} Hari`,
           totalHarga: Number(row.total_harga ?? row.total_price ?? 0),
           status: normalizedStatus,

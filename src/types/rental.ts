@@ -1,4 +1,4 @@
-export type TipeKonsol = 'PS4' | 'PS5';
+export type TipeKonsol = 'PS3' | 'PS4' | 'PS5' | 'Nintendo' | 'Xbox';
 
 export interface PaketRental {
   id: string;

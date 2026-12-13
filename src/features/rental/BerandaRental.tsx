@@ -1,8 +1,9 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -10,9 +11,15 @@ import {
 } from "react-native";
 import { DAFTAR_PAKET } from "../../constants/rental";
 import { useRental } from "../../context/RentalContext";
-import { PaketRental } from "../../types/rental";
+import { PaketRental, TipeKonsol } from "../../types/rental";
 
-export type ConsoleFilter = "Semua" | "PS4" | "PS5";
+export type ConsoleFilter =
+  | "Semua"
+  | "PS3"
+  | "PS4"
+  | "PS5"
+  | "Nintendo"
+  | "Xbox";
 
 export interface BerandaRentalProps {
   onPesanSekarang?: () => void;
@@ -28,9 +35,70 @@ export interface BerandaRentalProps {
 
 const FILTER_OPTIONS: { label: string; value: ConsoleFilter }[] = [
   { label: "Semua", value: "Semua" },
+  { label: "PS3", value: "PS3" },
   { label: "PS4", value: "PS4" },
   { label: "PS5", value: "PS5" },
+  { label: "Nintendo", value: "Nintendo" },
+  { label: "Xbox", value: "Xbox" },
 ];
+
+interface ConsoleBannerTheme {
+  bannerBg: string;
+  iconName: keyof typeof MaterialCommunityIcons.glyphMap;
+  watermarkColor: string;
+  watermarkSize: number;
+  centerSize: number;
+  badgeBg: string;
+  badgeText: string;
+}
+
+const CONSOLE_BANNER_THEMES: Record<TipeKonsol, ConsoleBannerTheme> = {
+  PS5: {
+    bannerBg: "#0F172A",
+    iconName: "sony-playstation",
+    watermarkColor: "#1E293B",
+    watermarkSize: 82,
+    centerSize: 42,
+    badgeBg: "#0194F3",
+    badgeText: "#FFFFFF",
+  },
+  PS4: {
+    bannerBg: "#1E3A8A",
+    iconName: "sony-playstation",
+    watermarkColor: "#2563EB",
+    watermarkSize: 82,
+    centerSize: 42,
+    badgeBg: "#FCE7F3",
+    badgeText: "#BE185D",
+  },
+  PS3: {
+    bannerBg: "#155E75",
+    iconName: "sony-playstation",
+    watermarkColor: "#0E7490",
+    watermarkSize: 82,
+    centerSize: 42,
+    badgeBg: "#CFFAFE",
+    badgeText: "#155E75",
+  },
+  Nintendo: {
+    bannerBg: "#B91C1C",
+    iconName: "nintendo-switch",
+    watermarkColor: "#DC2626",
+    watermarkSize: 76,
+    centerSize: 36,
+    badgeBg: "#FEE2E2",
+    badgeText: "#991B1B",
+  },
+  Xbox: {
+    bannerBg: "#14532D",
+    iconName: "microsoft-xbox",
+    watermarkColor: "#166534",
+    watermarkSize: 76,
+    centerSize: 36,
+    badgeBg: "#DCFCE7",
+    badgeText: "#166534",
+  },
+};
 
 const formatRupiah = (angka: number): string =>
   `Rp ${angka.toLocaleString("id-ID")}`;
@@ -140,7 +208,11 @@ export const BerandaRental: React.FC<BerandaRentalProps> = ({
           </View>
         </View>
 
-        <View style={styles.filterRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}
+        >
           {FILTER_OPTIONS.map((option) => {
             const isActive = activeFilter === option.value;
             return (
@@ -164,7 +236,7 @@ export const BerandaRental: React.FC<BerandaRentalProps> = ({
               </Pressable>
             );
           })}
-        </View>
+        </ScrollView>
       </View>
 
       {filteredPaket.length === 0 ? (
@@ -174,8 +246,8 @@ export const BerandaRental: React.FC<BerandaRentalProps> = ({
           </View>
           <Text style={styles.emptyTitle}>Paket tidak ditemukan</Text>
           <Text style={styles.emptySubtitle}>
-            Coba gunakan kata kunci lain seperti PS4 Slim, PS4 Pro, PS5 Slim,
-            atau PS5 Pro.
+            Coba gunakan kata kunci lain seperti PS5 Pro, Switch 2, Xbox Series
+            X, atau PS3 Slim.
           </Text>
           <Pressable
             style={({ pressed }) => [
@@ -190,7 +262,7 @@ export const BerandaRental: React.FC<BerandaRentalProps> = ({
       ) : (
         <View style={styles.gridContainer}>
           {filteredPaket.map((paket) => {
-            const isPS5 = paket.konsol === "PS5";
+            const theme = CONSOLE_BANNER_THEMES[paket.konsol];
             const isSelected = currentSelectedId === paket.id;
 
             return (
@@ -205,23 +277,20 @@ export const BerandaRental: React.FC<BerandaRentalProps> = ({
                 onPress={() => handleOpenDetail(paket)}
               >
                 <View
-                  style={[
-                    styles.banner,
-                    isPS5 ? styles.bannerPS5 : styles.bannerPS4,
-                  ]}
+                  style={[styles.banner, { backgroundColor: theme.bannerBg }]}
                 >
                   <View style={styles.bannerBgIcon}>
-                    <Ionicons
-                      name={isPS5 ? "hardware-chip" : "game-controller"}
-                      size={74}
-                      color={isPS5 ? "#1E293B" : "#2563EB"}
+                    <MaterialCommunityIcons
+                      name={theme.iconName}
+                      size={theme.watermarkSize}
+                      color={theme.watermarkColor}
                     />
                   </View>
 
                   <View style={styles.bannerCenterMark}>
-                    <Ionicons
-                      name={isPS5 ? "hardware-chip-outline" : "game-controller-outline"}
-                      size={30}
+                    <MaterialCommunityIcons
+                      name={theme.iconName}
+                      size={theme.centerSize}
                       color="#FFFFFF"
                     />
                     <Text style={styles.bannerSubLabel}>{paket.konsol}</Text>
@@ -230,15 +299,13 @@ export const BerandaRental: React.FC<BerandaRentalProps> = ({
                   <View
                     style={[
                       styles.consoleBadge,
-                      isPS5 ? styles.consoleBadgePS5 : styles.consoleBadgePS4,
+                      { backgroundColor: theme.badgeBg },
                     ]}
                   >
                     <Text
                       style={[
                         styles.consoleBadgeText,
-                        isPS5
-                          ? styles.consoleBadgeTextPS5
-                          : styles.consoleBadgeTextPS4,
+                        { color: theme.badgeText },
                       ]}
                     >
                       {paket.konsol}
@@ -328,6 +395,7 @@ const styles = StyleSheet.create({
   filterRow: {
     flexDirection: "row",
     gap: 8,
+    paddingRight: 4,
   },
   filterChip: {
     backgroundColor: "#FFFFFF",
@@ -379,12 +447,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-  bannerPS5: {
-    backgroundColor: "#0F172A",
-  },
-  bannerPS4: {
-    backgroundColor: "#1E3A8A",
-  },
   bannerBgIcon: {
     position: "absolute",
     right: -10,
@@ -409,21 +471,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
   },
-  consoleBadgePS5: {
-    backgroundColor: "#0194F3",
-  },
-  consoleBadgePS4: {
-    backgroundColor: "#FCE7F3",
-  },
   consoleBadgeText: {
     fontSize: 10,
     fontWeight: "800",
-  },
-  consoleBadgeTextPS5: {
-    color: "#FFFFFF",
-  },
-  consoleBadgeTextPS4: {
-    color: "#BE185D",
   },
   popularBadge: {
     position: "absolute",

@@ -58,6 +58,15 @@ const getServiceCategoryLabel = (paketNama: string): string => {
   if (upper.includes("PS4")) {
     return "RENTAL PLAYSTATION 4";
   }
+  if (upper.includes("PS3")) {
+    return "RENTAL PLAYSTATION 3";
+  }
+  if (upper.includes("NINTENDO") || upper.includes("SWITCH")) {
+    return "RENTAL NINTENDO";
+  }
+  if (upper.includes("XBOX") || upper.includes("ALLY")) {
+    return "RENTAL XBOX";
+  }
   return "TRIO PLAYSTATION RENTAL";
 };
 
