@@ -1,13 +1,16 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,9 +22,59 @@ import {
   fetchKatalogGame,
 } from "../../../services/rentalApiService";
 import { PlayStationGame } from "../../../types/game";
+import { TipeKonsol } from "../../../types/rental";
+
+type BrandFilter = "Semua" | "PlayStation" | "Nintendo" | "Xbox";
+
+interface UnitBrandVisual {
+  icon: keyof typeof MaterialCommunityIcons.glyphMap;
+  color: string;
+  badgeBg: string;
+  badgeText: string;
+  brand: Exclude<BrandFilter, "Semua">;
+}
+
+const getUnitBrandVisual = (konsol: TipeKonsol): UnitBrandVisual => {
+  if (konsol === "Nintendo") {
+    return {
+      icon: "nintendo-switch",
+      color: "#DC2626",
+      badgeBg: "#FEE2E2",
+      badgeText: "#991B1B",
+      brand: "Nintendo",
+    };
+  }
+  if (konsol === "Xbox") {
+    return {
+      icon: "microsoft-xbox",
+      color: "#15803D",
+      badgeBg: "#DCFCE7",
+      badgeText: "#166534",
+      brand: "Xbox",
+    };
+  }
+  return {
+    icon: "sony-playstation",
+    color: "#1D4ED8",
+    badgeBg: "#EFF6FF",
+    badgeText: "#1D4ED8",
+    brand: "PlayStation",
+  };
+};
+
+const BRAND_FILTER_TABS: BrandFilter[] = [
+  "Semua",
+  "PlayStation",
+  "Nintendo",
+  "Xbox",
+];
+
+const formatRupiah = (angka: number): string =>
+  `Rp ${angka.toLocaleString("id-ID")}`;
 
 export default function KatalogScreen() {
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
 
   const [gameList, setGameList] = useState<PlayStationGame[]>([]);
   const [loadingGame, setLoadingGame] = useState<boolean>(true);
@@ -31,10 +84,28 @@ export default function KatalogScreen() {
   const [selectedUnit, setSelectedUnit] = useState<string>(
     DAFTAR_PAKET[0]?.namaPaket || "PS4 Slim",
   );
+  const [showUnitModal, setShowUnitModal] = useState<boolean>(false);
+  const [unitBrandFilter, setUnitBrandFilter] = useState<BrandFilter>("Semua");
   const [durasiHariInput, setDurasiHariInput] = useState<string>("3");
   const [checkingStok, setCheckingStok] = useState<boolean>(false);
   const [hasilCek, setHasilCek] = useState<string | null>(null);
   const [errorCek, setErrorCek] = useState<string | null>(null);
+
+  const selectedPaketObj = useMemo(
+    () =>
+      DAFTAR_PAKET.find((item) => item.namaPaket === selectedUnit) ??
+      DAFTAR_PAKET[0],
+    [selectedUnit],
+  );
+
+  const selectedVisual = getUnitBrandVisual(selectedPaketObj?.konsol ?? "PS4");
+
+  const filteredModalUnits = useMemo(() => {
+    if (unitBrandFilter === "Semua") return DAFTAR_PAKET;
+    return DAFTAR_PAKET.filter(
+      (item) => getUnitBrandVisual(item.konsol).brand === unitBrandFilter,
+    );
+  }, [unitBrandFilter]);
 
   const loadKatalogGame = async () => {
     setLoadingGame(true);
@@ -213,41 +284,52 @@ export default function KatalogScreen() {
         </View>
         <View style={styles.stockHeaderText}>
           <Text style={styles.badgeText}>CEK STOK UNIT</Text>
-          <Text style={styles.stockTitle}>Cek Ketersediaan Unit PS</Text>
+          <Text style={styles.stockTitle}>Cek Ketersediaan Unit</Text>
         </View>
       </View>
 
       <Text style={styles.stockDescription}>
-        Periksa ketersediaan unit rental di gudang sebelum booking. Batas durasi
-        sewa valid adalah 1 sampai 14 hari.
+        Periksa ketersediaan unit rental di gudang sebelum booking. Durasi sewa
+        bebas minimal 1 hari.
       </Text>
 
       <Text style={styles.inputLabel}>Pilih Paket / Unit:</Text>
-      <View style={styles.unitPillsWrap}>
-        {DAFTAR_PAKET.map((paket) => {
-          const isSelected = selectedUnit === paket.namaPaket;
-          return (
-            <Pressable
-              key={paket.id}
-              style={({ pressed }) => [
-                styles.unitPill,
-                isSelected && styles.unitPillActive,
-                pressed && styles.pressed,
+      <Pressable
+        style={({ pressed }) => [
+          styles.unitPickerButton,
+          pressed && styles.pressed,
+        ]}
+        onPress={() => setShowUnitModal(true)}
+      >
+        <View style={styles.unitPickerLeft}>
+          <MaterialCommunityIcons
+            name={selectedVisual.icon}
+            size={22}
+            color={selectedVisual.color}
+          />
+          <Text style={styles.unitPickerText} numberOfLines={1}>
+            {selectedUnit}
+          </Text>
+          {selectedPaketObj && (
+            <View
+              style={[
+                styles.unitPickerBadge,
+                { backgroundColor: selectedVisual.badgeBg },
               ]}
-              onPress={() => setSelectedUnit(paket.namaPaket)}
             >
               <Text
                 style={[
-                  styles.unitPillText,
-                  isSelected && styles.unitPillTextActive,
+                  styles.unitPickerBadgeText,
+                  { color: selectedVisual.badgeText },
                 ]}
               >
-                {paket.namaPaket}
+                {selectedPaketObj.konsol}
               </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+            </View>
+          )}
+        </View>
+        <Ionicons name="chevron-down" size={18} color="#64748B" />
+      </Pressable>
 
       <Text style={styles.inputLabel}>Durasi Sewa (Hari):</Text>
       <View style={styles.inputBox}>
@@ -368,6 +450,136 @@ export default function KatalogScreen() {
         overScrollMode="never"
         keyboardShouldPersistTaps="handled"
       />
+
+      <Modal
+        visible={showUnitModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowUnitModal(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <Pressable
+            style={styles.modalBackdropOverlay}
+            onPress={() => setShowUnitModal(false)}
+          />
+          <View
+            style={[
+              styles.modalSheet,
+              { maxHeight: Math.round(windowHeight * 0.78) },
+            ]}
+          >
+            <View style={styles.modalHandle} />
+
+            <View style={styles.modalHeaderRow}>
+              <Text style={styles.modalTitle}>Pilih Unit Konsol</Text>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.modalCloseBtn,
+                  pressed && styles.pressed,
+                ]}
+                onPress={() => setShowUnitModal(false)}
+                hitSlop={8}
+              >
+                <Ionicons name="close" size={20} color="#475569" />
+              </Pressable>
+            </View>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.modalFilterRow}
+              style={styles.modalFilterScroll}
+            >
+              {BRAND_FILTER_TABS.map((brand) => {
+                const isActive = unitBrandFilter === brand;
+                return (
+                  <Pressable
+                    key={brand}
+                    style={({ pressed }) => [
+                      styles.modalFilterPill,
+                      isActive && styles.modalFilterPillActive,
+                      pressed && styles.pressed,
+                    ]}
+                    onPress={() => setUnitBrandFilter(brand)}
+                  >
+                    <Text
+                      style={[
+                        styles.modalFilterText,
+                        isActive && styles.modalFilterTextActive,
+                      ]}
+                    >
+                      {brand}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+
+            <ScrollView
+              style={styles.modalListScroll}
+              contentContainerStyle={{
+                paddingBottom: Math.max(insets.bottom, 24) + 16,
+              }}
+              showsVerticalScrollIndicator={true}
+              bounces={true}
+              nestedScrollEnabled={true}
+            >
+              {filteredModalUnits.map((paket, index) => {
+                const visual = getUnitBrandVisual(paket.konsol);
+                const isSelected = selectedUnit === paket.namaPaket;
+                return (
+                  <Pressable
+                    key={paket.id}
+                    style={({ pressed }) => [
+                      styles.modalUnitRow,
+                      index < filteredModalUnits.length - 1 &&
+                        styles.modalUnitRowBorder,
+                      isSelected && styles.modalUnitRowSelected,
+                      pressed && styles.pressed,
+                    ]}
+                    onPress={() => {
+                      setSelectedUnit(paket.namaPaket);
+                      setHasilCek(null);
+                      setErrorCek(null);
+                      setShowUnitModal(false);
+                    }}
+                  >
+                    <View
+                      style={[
+                        styles.modalUnitIconBox,
+                        { backgroundColor: visual.badgeBg },
+                      ]}
+                    >
+                      <MaterialCommunityIcons
+                        name={visual.icon}
+                        size={22}
+                        color={visual.color}
+                      />
+                    </View>
+
+                    <View style={styles.modalUnitInfo}>
+                      <Text style={styles.modalUnitName} numberOfLines={1}>
+                        {paket.namaPaket}
+                      </Text>
+                      <Text style={styles.modalUnitMeta}>
+                        {paket.konsol} • {formatRupiah(paket.harga)} / hari
+                      </Text>
+                    </View>
+
+                    {isSelected && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={22}
+                        color="#0194F3"
+                      />
+                    )}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -586,33 +798,154 @@ const styles = StyleSheet.create({
     color: "#334155",
     marginBottom: 8,
   },
-  unitPillsWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 14,
-  },
-  unitPill: {
-    backgroundColor: "#F4F6F9",
+  unitPickerButton: {
+    height: 50,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: "#CBD5E1",
+    backgroundColor: "#F8FAFC",
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+    marginBottom: 14,
+  },
+  unitPickerLeft: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  unitPickerText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#0F172A",
+    flexShrink: 1,
+  },
+  unitPickerBadge: {
     borderRadius: 999,
-    paddingHorizontal: 12,
-    minHeight: 40,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  unitPickerBadgeText: {
+    fontSize: 10,
+    fontWeight: "800",
+  },
+  modalBackdrop: {
+    flex: 1,
+    justifyContent: "flex-end",
+  },
+  modalBackdropOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "#0F172A80",
+  },
+  modalSheet: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingTop: 10,
+    paddingHorizontal: 16,
+    overflow: "hidden",
+  },
+  modalHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "#CBD5E1",
+    alignSelf: "center",
+    marginBottom: 12,
+  },
+  modalHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 12,
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: "#0F172A",
+  },
+  modalCloseBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#F1F5F9",
     alignItems: "center",
     justifyContent: "center",
   },
-  unitPillActive: {
-    backgroundColor: "#0194F3",
-    borderColor: "#0194F3",
+  modalFilterScroll: {
+    flexGrow: 0,
+    marginBottom: 12,
   },
-  unitPillText: {
+  modalFilterRow: {
+    flexDirection: "row",
+    gap: 8,
+    paddingRight: 4,
+  },
+  modalFilterPill: {
+    backgroundColor: "#F1F5F9",
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    minHeight: 36,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalFilterPillActive: {
+    backgroundColor: "#0194F3",
+  },
+  modalFilterText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#334155",
+    color: "#475569",
   },
-  unitPillTextActive: {
+  modalFilterTextActive: {
     color: "#FFFFFF",
+  },
+  modalListScroll: {
+    flexShrink: 1,
+  },
+  modalUnitRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    minHeight: 58,
+  },
+  modalUnitRowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+  modalUnitRowSelected: {
+    backgroundColor: "#EFF6FF",
+  },
+  modalUnitIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalUnitInfo: {
+    flex: 1,
+  },
+  modalUnitName: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  modalUnitMeta: {
+    fontSize: 12,
+    color: "#64748B",
+    marginTop: 2,
+    fontWeight: "600",
   },
   inputBox: {
     flexDirection: "row",

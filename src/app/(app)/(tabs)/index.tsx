@@ -259,25 +259,41 @@ export default function BerandaTabScreen() {
             </View>
 
             <View style={styles.memberStrip}>
-              <View style={styles.stripItemFlex}>
-                <Ionicons name="person-outline" size={13} color="#FFFFFF" />
-                <Text style={styles.stripText} numberOfLines={1}>
+              <View style={styles.stripItem}>
+                <Ionicons name="person-outline" size={14} color="#FFFFFF" />
+                <Text
+                  style={styles.stripText}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
                   Halo, {memberName}
                 </Text>
               </View>
 
               <View style={styles.stripDivider} />
 
-              <View style={styles.stripItemFixed}>
-                <Ionicons name="location-outline" size={13} color="#FFFFFF" />
-                <Text style={styles.stripText}>Area Malang</Text>
+              <View style={styles.stripItem}>
+                <Ionicons name="location-outline" size={14} color="#FFFFFF" />
+                <Text
+                  style={styles.stripText}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  Area Malang
+                </Text>
               </View>
 
               <View style={styles.stripDivider} />
 
-              <View style={styles.stripItemFixed}>
-                <Ionicons name="time-outline" size={13} color="#FFFFFF" />
-                <Text style={styles.stripText}>09.00-24.00</Text>
+              <View style={styles.stripItem}>
+                <Ionicons name="time-outline" size={14} color="#FFFFFF" />
+                <Text
+                  style={styles.stripText}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  09.00-24.00
+                </Text>
               </View>
             </View>
           </View>
@@ -469,34 +485,31 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: "#0071DC",
-    borderRadius: 12,
-    paddingVertical: 9,
-    paddingHorizontal: 10,
-    gap: 6,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
-  stripItemFlex: {
+  stripItem: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 4,
-  },
-  stripItemFixed: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
+    gap: 5,
+    paddingHorizontal: 4,
   },
   stripText: {
-    color: "#FFFFFF",
-    fontSize: 11,
+    fontSize: 12,
+    lineHeight: 16,
     fontWeight: "600",
+    color: "#FFFFFF",
+    includeFontPadding: false,
     flexShrink: 1,
   },
   stripDivider: {
     width: 1,
     height: 14,
-    backgroundColor: "#38BDF8",
+    backgroundColor: "#60A5FA",
+    marginHorizontal: 4,
   },
   floatingSection: {
     width: "100%",

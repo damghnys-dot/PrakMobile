@@ -51,7 +51,7 @@ export default function TabsLayout() {
         name="katalog"
         options={{
           title: "Game",
-          headerTitle: "Katalog Game PS",
+          headerTitle: "Katalog Game",
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons
               name={focused ? "game-controller" : "game-controller-outline"}

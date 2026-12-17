@@ -38,7 +38,7 @@ export function cekKetersediaanUnitPS(
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
-      if (durasiHari >= 1 && durasiHari <= 14) {
+      if (Number.isFinite(durasiHari) && durasiHari >= 1) {
         resolve(
           "Unit " +
             namaPaket +
@@ -50,7 +50,7 @@ export function cekKetersediaanUnitPS(
         reject(
           "Gagal, durasi sewa " +
             namaPaket +
-            " tidak valid. Maksimal penyewaan adalah 14 hari.",
+            " tidak valid. Minimal penyewaan adalah 1 hari.",
         );
       }
     }, 1500);
