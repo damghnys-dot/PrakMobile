@@ -18,6 +18,11 @@ import { DAFTAR_PAKET } from "../../constants/rental";
 import { useAuth } from "../../context/AuthContext";
 import { useRental } from "../../context/RentalContext";
 import { createBooking, parseDurasiHari } from "../../services/bookingService";
+import {
+  saveBookingNotificationId,
+  scheduleReturnReminderNotification,
+  sendBookingConfirmationNotification,
+} from "../../services/notificationService";
 import { PaketRental } from "../../types/rental";
 
 const formatRupiah = (angka: number): string =>
@@ -50,13 +55,24 @@ export default function BookingScreen() {
 
     setSavingBooking(true);
     try {
-      await createBooking({
+      const createdBooking = await createBooking({
         userId: user.id,
         paketNama: data.paket.namaPaket,
         durasiHari: data.durasiHari ?? parseDurasiHari(data.paket.durasi),
         totalHarga: data.totalHarga ?? data.paket.harga,
       });
       setCloudSaved(true);
+
+      try {
+        await sendBookingConfirmationNotification(createdBooking.paket_nama);
+        const reminderId = await scheduleReturnReminderNotification(
+          createdBooking.paket_nama,
+          15,
+        );
+        saveBookingNotificationId(createdBooking.id, reminderId);
+      } catch {
+        // Error notifikasi lokal tidak boleh menggagalkan booking yang sudah tersimpan
+      }
     } catch (err: unknown) {
       const msg =
         err instanceof Error

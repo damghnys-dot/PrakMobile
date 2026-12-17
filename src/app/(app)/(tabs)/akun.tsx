@@ -160,6 +160,13 @@ export default function AkunTabScreen() {
       onPress: () => router.push("/(app)/(tabs)/pesanan"),
     },
     {
+      id: "notifikasi",
+      title: "Pusat Notifikasi",
+      subtitle: "Token push FCM, pengingat jadwal, dan log notifikasi",
+      icon: "notifications-outline",
+      onPress: () => router.push("/(app)/notifikasi"),
+    },
+    {
       id: "kamera",
       title: "Verifikasi Kamera (KTP/Jaminan)",
       subtitle: "Ambil foto identitas langsung dengan kamera",

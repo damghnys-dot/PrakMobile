@@ -29,6 +29,15 @@ export default function AppLayout() {
           name="admin"
           options={{ title: "Dashboard Admin" }}
         />
+        <Stack.Screen
+          name="notifikasi"
+          options={{
+            title: "Pusat Notifikasi",
+            headerStyle: { backgroundColor: "#0194F3" },
+            headerTintColor: "#FFFFFF",
+            headerTitleStyle: { fontWeight: "700" },
+          }}
+        />
       </Stack>
     </RentalProvider>
   );

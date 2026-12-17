@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -23,6 +23,13 @@ import {
   addBookingReminderToCalendar,
   CalendarReminderResult,
 } from "../../../services/calendarService";
+import {
+  cancelNotificationById,
+  getBookingNotificationId,
+  removeBookingNotificationId,
+  saveBookingNotificationId,
+  scheduleReturnReminderNotification,
+} from "../../../services/notificationService";
 import { Booking } from "../../../types/booking";
 
 type FilterTab = "semua" | "aktif" | "selesai";
@@ -87,7 +94,26 @@ export default function PesananScreen() {
   );
   const [calendarFeedback, setCalendarFeedback] =
     useState<CalendarReminderResult | null>(null);
+  const [notifLoadingId, setNotifLoadingId] = useState<string | null>(null);
+  const [notifFeedback, setNotifFeedback] = useState<{
+    success: boolean;
+    message: string;
+  } | null>(null);
+  const [activeNotifIds, setActiveNotifIds] = useState<Record<string, string>>(
+    {},
+  );
   const [activeFilter, setActiveFilter] = useState<FilterTab>("semua");
+
+  const buildNotifMapFromBookings = useCallback((items: Booking[]) => {
+    const nextMap: Record<string, string> = {};
+    for (const item of items) {
+      const savedId = getBookingNotificationId(item.id);
+      if (savedId) {
+        nextMap[item.id] = savedId;
+      }
+    }
+    return nextMap;
+  }, []);
 
   const loadBookings = useCallback(async (isPullRefresh = false) => {
     if (isPullRefresh) {
@@ -101,6 +127,7 @@ export default function PesananScreen() {
     try {
       const data = await fetchUserBookings();
       setBookings(data);
+      setActiveNotifIds(buildNotifMapFromBookings(data));
     } catch (err: unknown) {
       const msg =
         err instanceof Error
@@ -111,7 +138,27 @@ export default function PesananScreen() {
       setIsLoadingBookings(false);
       setIsRefreshing(false);
     }
-  }, []);
+  }, [buildNotifMapFromBookings]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!user?.id) {
+        return;
+      }
+      setActiveNotifIds((current) => {
+        const synced = buildNotifMapFromBookings(bookings);
+        const currentKeys = Object.keys(current);
+        const syncedKeys = Object.keys(synced);
+        if (
+          currentKeys.length === syncedKeys.length &&
+          syncedKeys.every((key) => current[key] === synced[key])
+        ) {
+          return current;
+        }
+        return synced;
+      });
+    }, [user?.id, bookings, buildNotifMapFromBookings]),
+  );
 
   useEffect(() => {
     let isActive = true;
@@ -130,6 +177,7 @@ export default function PesananScreen() {
         const data = await fetchUserBookings();
         if (isActive) {
           setBookings(data);
+          setActiveNotifIds(buildNotifMapFromBookings(data));
           setBookingsError(null);
         }
       } catch (err: unknown) {
@@ -152,12 +200,13 @@ export default function PesananScreen() {
     return () => {
       isActive = false;
     };
-  }, [user?.id]);
+  }, [user?.id, buildNotifMapFromBookings]);
 
   const handleCompleteBooking = async (bookingId: string) => {
     const previousBookings = bookings;
     setBookingActionError(null);
     setCalendarFeedback(null);
+    setNotifFeedback(null);
     setBookings((current) =>
       current.map((item) =>
         item.id === bookingId ? { ...item, status: "selesai" } : item,
@@ -177,6 +226,17 @@ export default function PesananScreen() {
     }
 
     try {
+      const savedNotifId =
+        activeNotifIds[bookingId] ?? getBookingNotificationId(bookingId);
+      if (savedNotifId) {
+        await cancelNotificationById(savedNotifId);
+        removeBookingNotificationId(bookingId);
+        setActiveNotifIds((prev) => {
+          const next = { ...prev };
+          delete next[bookingId];
+          return next;
+        });
+      }
       await cancelBookingNotifications(bookingId);
     } catch (err: unknown) {
       const msg =
@@ -193,6 +253,7 @@ export default function PesananScreen() {
     const previousBookings = bookings;
     setBookingActionError(null);
     setCalendarFeedback(null);
+    setNotifFeedback(null);
     setBookings((current) => current.filter((item) => item.id !== bookingId));
 
     try {
@@ -208,6 +269,17 @@ export default function PesananScreen() {
     }
 
     try {
+      const savedNotifId =
+        activeNotifIds[bookingId] ?? getBookingNotificationId(bookingId);
+      if (savedNotifId) {
+        await cancelNotificationById(savedNotifId);
+        removeBookingNotificationId(bookingId);
+        setActiveNotifIds((prev) => {
+          const next = { ...prev };
+          delete next[bookingId];
+          return next;
+        });
+      }
       await cancelBookingNotifications(bookingId);
     } catch (err: unknown) {
       const msg =
@@ -217,6 +289,57 @@ export default function PesananScreen() {
       setBookingActionError(
         `Pesanan sudah dihapus, tetapi notifikasinya gagal dibatalkan: ${msg}`,
       );
+    }
+  };
+
+  const handleToggleLocalReminder = async (booking: Booking) => {
+    if (notifLoadingId !== null) return;
+    setNotifLoadingId(booking.id);
+    setNotifFeedback(null);
+    setCalendarFeedback(null);
+    setBookingActionError(null);
+
+    const existingNotifId =
+      activeNotifIds[booking.id] ?? getBookingNotificationId(booking.id);
+
+    try {
+      if (existingNotifId) {
+        await cancelNotificationById(existingNotifId);
+        removeBookingNotificationId(booking.id);
+        setActiveNotifIds((prev) => {
+          const next = { ...prev };
+          delete next[booking.id];
+          return next;
+        });
+        setNotifFeedback({
+          success: true,
+          message: `Pengingat notifikasi untuk ${booking.paket_nama} berhasil dibatalkan.`,
+        });
+      } else {
+        const newNotifId = await scheduleReturnReminderNotification(
+          booking.paket_nama,
+          10,
+        );
+        saveBookingNotificationId(booking.id, newNotifId);
+        setActiveNotifIds((prev) => ({
+          ...prev,
+          [booking.id]: newNotifId,
+        }));
+        setNotifFeedback({
+          success: true,
+          message: `Pengingat notifikasi untuk ${booking.paket_nama} dijadwalkan 10 detik lagi.`,
+        });
+      }
+    } catch (err: unknown) {
+      setNotifFeedback({
+        success: false,
+        message:
+          err instanceof Error
+            ? err.message
+            : "Gagal mengatur pengingat notifikasi lokal.",
+      });
+    } finally {
+      setNotifLoadingId(null);
     }
   };
 
@@ -394,6 +517,46 @@ export default function PesananScreen() {
             </View>
           )}
 
+          {notifFeedback && (
+            <View
+              style={
+                notifFeedback.success
+                  ? styles.successBanner
+                  : styles.errorBanner
+              }
+            >
+              <Ionicons
+                name={
+                  notifFeedback.success ? "checkmark-circle" : "alert-circle"
+                }
+                size={18}
+                color={notifFeedback.success ? "#16A34A" : "#DC2626"}
+              />
+              <View style={styles.bannerTextCol}>
+                <Text
+                  style={
+                    notifFeedback.success
+                      ? styles.successBannerTitle
+                      : styles.errorBannerTitle
+                  }
+                >
+                  {notifFeedback.success
+                    ? "Pengingat Notifikasi Diperbarui"
+                    : "Pengingat Notifikasi Gagal"}
+                </Text>
+                <Text
+                  style={
+                    notifFeedback.success
+                      ? styles.successBannerText
+                      : styles.errorBannerText
+                  }
+                >
+                  {notifFeedback.message}
+                </Text>
+              </View>
+            </View>
+          )}
+
           {isLoadingBookings ? (
             <View style={styles.centerBox}>
               <ActivityIndicator size="large" color="#0194F3" />
@@ -540,6 +703,52 @@ export default function PesananScreen() {
                                 />
                                 <Text style={styles.calendarSoftBtnText}>
                                   Ingatkan di Kalender
+                                </Text>
+                              </>
+                            )}
+                          </Pressable>
+
+                          <Pressable
+                            style={({ pressed }) => [
+                              activeNotifIds[booking.id]
+                                ? styles.notifCancelBtn
+                                : styles.calendarSoftBtn,
+                              notifLoadingId === booking.id &&
+                                styles.disabledBtn,
+                              pressed && styles.pressed,
+                            ]}
+                            onPress={() => handleToggleLocalReminder(booking)}
+                            disabled={notifLoadingId !== null}
+                          >
+                            {notifLoadingId === booking.id ? (
+                              <ActivityIndicator
+                                size="small"
+                                color={
+                                  activeNotifIds[booking.id]
+                                    ? "#DC2626"
+                                    : "#0194F3"
+                                }
+                              />
+                            ) : activeNotifIds[booking.id] ? (
+                              <>
+                                <Ionicons
+                                  name="notifications-off-outline"
+                                  size={16}
+                                  color="#DC2626"
+                                />
+                                <Text style={styles.notifCancelBtnText}>
+                                  Batal Pengingat
+                                </Text>
+                              </>
+                            ) : (
+                              <>
+                                <Ionicons
+                                  name="notifications-outline"
+                                  size={16}
+                                  color="#0194F3"
+                                />
+                                <Text style={styles.calendarSoftBtnText}>
+                                  Pasang Pengingat Notifikasi (10 Detik)
                                 </Text>
                               </>
                             )}
@@ -946,6 +1155,22 @@ const styles = StyleSheet.create({
   },
   calendarSoftBtnText: {
     color: "#0194F3",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  notifCancelBtn: {
+    backgroundColor: "#FEF2F2",
+    borderWidth: 1,
+    borderColor: "#FECACA",
+    borderRadius: 10,
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+  },
+  notifCancelBtnText: {
+    color: "#DC2626",
     fontSize: 13,
     fontWeight: "700",
   },

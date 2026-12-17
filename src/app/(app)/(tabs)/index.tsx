@@ -234,28 +234,47 @@ export default function BerandaTabScreen() {
                 <Text style={styles.brandText}>TRIO PlayStation</Text>
               </View>
 
-              <Pressable
-                style={({ pressed }) => [
-                  styles.iconActionBtn,
-                  pressed && styles.pressed,
-                ]}
-                onPress={() => router.push("/(app)/(tabs)/akun")}
-                hitSlop={8}
-              >
-                {avatarUrl !== null ? (
-                  <Image
-                    source={{ uri: avatarUrl }}
-                    style={styles.headerAvatarImage}
-                    resizeMode="cover"
-                  />
-                ) : (
+              <View style={styles.headerActions}>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.iconActionBtn,
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={() => router.push("/(app)/notifikasi")}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Pusat Notifikasi"
+                >
                   <Ionicons
-                    name="person-circle-outline"
-                    size={24}
+                    name="notifications-outline"
+                    size={22}
                     color="#FFFFFF"
                   />
-                )}
-              </Pressable>
+                </Pressable>
+
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.iconActionBtn,
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={() => router.push("/(app)/(tabs)/akun")}
+                  hitSlop={8}
+                >
+                  {avatarUrl !== null ? (
+                    <Image
+                      source={{ uri: avatarUrl }}
+                      style={styles.headerAvatarImage}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <Ionicons
+                      name="person-circle-outline"
+                      size={24}
+                      color="#FFFFFF"
+                    />
+                  )}
+                </Pressable>
+              </View>
             </View>
 
             <View style={styles.memberStrip}>
@@ -464,6 +483,11 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "800",
     letterSpacing: 0.3,
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
   iconActionBtn: {
     width: 44,
