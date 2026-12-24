@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" width="860" height="360" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 888 388" width="888" height="388" fill="none">
   <defs>
     <!-- Room & Card Gradients -->
     <linearGradient id="roomBg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -184,6 +184,41 @@
       0% { transform: translate(0px, 6px) scale(0.7); opacity: 0; }
       25% { opacity: 1; }
       100% { transform: translate(-10px, -28px) scale(1.05); opacity: 0; }
+    }
+
+    .ps-orbit { animation: orbitFrameGta 20s linear infinite; }
+    .ps-spin { animation: spinSelf 4s linear infinite; }
+    .d0  { animation-delay: 0s; }
+    .d1  { animation-delay: -1s; }
+    .d2  { animation-delay: -2s; }
+    .d3  { animation-delay: -3s; }
+    .d4  { animation-delay: -4s; }
+    .d5  { animation-delay: -5s; }
+    .d6  { animation-delay: -6s; }
+    .d7  { animation-delay: -7s; }
+    .d8  { animation-delay: -8s; }
+    .d9  { animation-delay: -9s; }
+    .d10 { animation-delay: -10s; }
+    .d11 { animation-delay: -11s; }
+    .d12 { animation-delay: -12s; }
+    .d13 { animation-delay: -13s; }
+    .d14 { animation-delay: -14s; }
+    .d15 { animation-delay: -15s; }
+    .d16 { animation-delay: -16s; }
+    .d17 { animation-delay: -17s; }
+    .d18 { animation-delay: -18s; }
+    .d19 { animation-delay: -19s; }
+
+    @keyframes orbitFrameGta {
+      0%     { transform: translate(0px, 0px); }
+      35.25% { transform: translate(860px, 0px); }
+      50%    { transform: translate(860px, 360px); }
+      85.25% { transform: translate(0px, 360px); }
+      100%   { transform: translate(0px, 0px); }
+    }
+    @keyframes spinSelf {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
     }
   </style>
 
@@ -534,4 +569,34 @@
 
   <!-- Outer Glowing Card Border -->
   <rect x="8" y="8" width="844" height="344" rx="20" stroke="url(#frameBorder)" stroke-width="1.8" />
+
+  <!-- ORBITING PLAYSTATION SYMBOLS BORDER (△ □ × ○) -->
+  <rect x="0" y="0" width="860" height="360" rx="22" stroke="#0194F3" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="6 8" />
+  <g filter="url(#glowSoft)">
+    <!-- Set 1 -->
+    <g class="ps-orbit d0"><g class="ps-spin"><polygon points="0,-6 6,5 -6,5" stroke="#22C55E" stroke-width="2" stroke-linejoin="round" fill="#060D1C" /></g></g>
+    <g class="ps-orbit d1"><g class="ps-spin"><rect x="-5.5" y="-5.5" width="11" height="11" rx="1.5" stroke="#C084FC" stroke-width="2" fill="#060D1C" /></g></g>
+    <g class="ps-orbit d2"><g class="ps-spin"><line x1="-5" y1="-5" x2="5" y2="5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" /><line x1="5" y1="-5" x2="-5" y2="5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" /></g></g>
+    <g class="ps-orbit d3"><g class="ps-spin"><circle cx="0" cy="0" r="5.5" stroke="#F43F5E" stroke-width="2" fill="#060D1C" /></g></g>
+    <!-- Set 2 -->
+    <g class="ps-orbit d4"><g class="ps-spin"><polygon points="0,-6 6,5 -6,5" stroke="#22C55E" stroke-width="2" stroke-linejoin="round" fill="#060D1C" /></g></g>
+    <g class="ps-orbit d5"><g class="ps-spin"><rect x="-5.5" y="-5.5" width="11" height="11" rx="1.5" stroke="#C084FC" stroke-width="2" fill="#060D1C" /></g></g>
+    <g class="ps-orbit d6"><g class="ps-spin"><line x1="-5" y1="-5" x2="5" y2="5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" /><line x1="5" y1="-5" x2="-5" y2="5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" /></g></g>
+    <g class="ps-orbit d7"><g class="ps-spin"><circle cx="0" cy="0" r="5.5" stroke="#F43F5E" stroke-width="2" fill="#060D1C" /></g></g>
+    <!-- Set 3 -->
+    <g class="ps-orbit d8"><g class="ps-spin"><polygon points="0,-6 6,5 -6,5" stroke="#22C55E" stroke-width="2" stroke-linejoin="round" fill="#060D1C" /></g></g>
+    <g class="ps-orbit d9"><g class="ps-spin"><rect x="-5.5" y="-5.5" width="11" height="11" rx="1.5" stroke="#C084FC" stroke-width="2" fill="#060D1C" /></g></g>
+    <g class="ps-orbit d10"><g class="ps-spin"><line x1="-5" y1="-5" x2="5" y2="5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" /><line x1="5" y1="-5" x2="-5" y2="5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" /></g></g>
+    <g class="ps-orbit d11"><g class="ps-spin"><circle cx="0" cy="0" r="5.5" stroke="#F43F5E" stroke-width="2" fill="#060D1C" /></g></g>
+    <!-- Set 4 -->
+    <g class="ps-orbit d12"><g class="ps-spin"><polygon points="0,-6 6,5 -6,5" stroke="#22C55E" stroke-width="2" stroke-linejoin="round" fill="#060D1C" /></g></g>
+    <g class="ps-orbit d13"><g class="ps-spin"><rect x="-5.5" y="-5.5" width="11" height="11" rx="1.5" stroke="#C084FC" stroke-width="2" fill="#060D1C" /></g></g>
+    <g class="ps-orbit d14"><g class="ps-spin"><line x1="-5" y1="-5" x2="5" y2="5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" /><line x1="5" y1="-5" x2="-5" y2="5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" /></g></g>
+    <g class="ps-orbit d15"><g class="ps-spin"><circle cx="0" cy="0" r="5.5" stroke="#F43F5E" stroke-width="2" fill="#060D1C" /></g></g>
+    <!-- Set 5 -->
+    <g class="ps-orbit d16"><g class="ps-spin"><polygon points="0,-6 6,5 -6,5" stroke="#22C55E" stroke-width="2" stroke-linejoin="round" fill="#060D1C" /></g></g>
+    <g class="ps-orbit d17"><g class="ps-spin"><rect x="-5.5" y="-5.5" width="11" height="11" rx="1.5" stroke="#C084FC" stroke-width="2" fill="#060D1C" /></g></g>
+    <g class="ps-orbit d18"><g class="ps-spin"><line x1="-5" y1="-5" x2="5" y2="5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" /><line x1="5" y1="-5" x2="-5" y2="5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" /></g></g>
+    <g class="ps-orbit d19"><g class="ps-spin"><circle cx="0" cy="0" r="5.5" stroke="#F43F5E" stroke-width="2" fill="#060D1C" /></g></g>
+  </g>
 </svg>
