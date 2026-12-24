@@ -1,8 +1,17 @@
+<img align="left" src="./assets/ps-side-left.svg" alt="PlayStation Symbols Left" width="36" />
+<img align="right" src="./assets/ps-side-right.svg" alt="PlayStation Symbols Right" width="36" />
+
 <div align="center">
 
-![TRIO PlayStation Header](https://capsule-render.vercel.app/api?type=waving&color=0:0194F3,50:0052CC,100:0A192F&height=230&section=header&text=TRIO%20PlayStation&fontSize=56&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Platform%20Rental%20Konsol%20Modern%20%7C%20PS3%20%E2%80%A2%20PS4%20%E2%80%A2%20PS5%20%E2%80%A2%20Xbox&descAlignY=62&descSize=16)
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0194F3,50:0052CC,100:0A192F&height=230&section=header&text=TRIO%20PlayStation&fontSize=56&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Platform%20Rental%20Konsol%20Modern%20%7C%20PS3%20%E2%80%A2%20PS4%20%E2%80%A2%20PS5%20%E2%80%A2%20Xbox&descAlignY=62&descSize=16" alt="TRIO PlayStation Header" width="84%" />
+</p>
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=19&duration=3000&pause=1000&color=0194F3&center=true&vCenter=true&width=760&lines=Aplikasi+Rental+PlayStation+%26+Xbox+Berbasis+React+Native+%2B+Expo;Supabase+Auth%2C+Route+Guard+%26+Real-Time+CRUD+Bookings;Native+Device+Access+(GPS%2C+Kalender%2C+Kamera%2C+Galeri%2C+Dokumen);Push+Notification+(FCM+V1+%26+APNs)+%2B+Deep+Linking+3+Lifecycle)](https://git.io/typing-svg)
+<p align="center">
+  <a href="https://git.io/typing-svg">
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=19&duration=3000&pause=1000&color=0194F3&center=true&vCenter=true&width=760&lines=Aplikasi+Rental+PlayStation+%26+Xbox+Berbasis+React+Native+%2B+Expo;Supabase+Auth%2C+Route+Guard+%26+Real-Time+CRUD+Bookings;Native+Device+Access+(GPS%2C+Kalender%2C+Kamera%2C+Galeri%2C+Dokumen);Push+Notification+(FCM+V1+%26+APNs)+%2B+Deep+Linking+3+Lifecycle" alt="Typing SVG" width="80%" />
+  </a>
+</p>
 
 <br />
 
@@ -18,6 +27,8 @@
 <br />
 
 **From Classic Legends to Next-Gen Power — Sewa Konsol Impianmu dalam Satu Genggaman.**
+
+<br clear="both" />
 
 <p align="center">
   <img src="./assets/ps-animation.svg" alt="TRIO PlayStation DualSense Animation" width="760" />
@@ -39,7 +50,9 @@
 8. [Panduan Instalasi dan Konfigurasi](#panduan-instalasi-dan-konfigurasi)
 9. [Panduan Uji Coba Push Notification dan Deep Linking](#panduan-uji-coba-push-notification-dan-deep-linking)
 
----
+<p align="center">
+  <img src="./assets/ps-divider.svg" alt="PlayStation Animated Divider" width="100%" />
+</p>
 
 ## Latar Belakang
 
@@ -86,7 +99,9 @@ Aplikasi menyediakan **14 unit konsol** dari tiga ekosistem besar dengan tarif h
 | **Nintendo** | Nintendo Switch Lite, Nintendo Switch Gen 2, Nintendo Switch OLED, Nintendo Switch 2 | Rp 55.000 – Rp 140.000 / hari |
 | **Xbox** | Xbox Series S, Xbox Series X, ROG Xbox Ally, ROG Xbox Ally X | Rp 90.000 – Rp 170.000 / hari |
 
----
+<p align="center">
+  <img src="./assets/ps-divider.svg" alt="PlayStation Animated Divider" width="100%" />
+</p>
 
 ## Perjalanan Pengembangan Modul 1 sampai 6
 
@@ -162,7 +177,9 @@ Ilustrasi animasi di atas menggambarkan pengalaman nyata yang ingin dihadirkan o
 - **Stik DualSense Original & Responsif:** Setiap paket dilengkapi stik original bergetar presisi untuk kontrol berkendara dan aksi yang imersif — cukup pilih paket di aplikasi, tentukan tanggal sewa, dan unit siap meluncur.
 - **Sewa Tanpa Khawatir Lupa Waktu:** Berkat integrasi **GPS Pengantaran** (`expo-location`), **Pengingat Kalender HP** (`expo-calendar`), serta **Push Notification & Deep Linking** (`FCM V1` & `APNs`), penyewa bisa fokus menuntaskan misi di *Los Santos* sementara aplikasi otomatis mengingatkan jadwal pengembalian unit.
 
----
+<p align="center">
+  <img src="./assets/ps-divider.svg" alt="PlayStation Animated Divider" width="100%" />
+</p>
 
 ## Alur Logika dan Arsitektur Aplikasi
 
@@ -303,7 +320,9 @@ flowchart TD
 3. **Aman terhadap Deduplikasi & Auth:** `handledNotificationIdRef` mencegah navigasi berulang, `resolveNotificationScreen()` memastikan payload `data.screen` selalu valid, dan `pendingNotificationRoute` menunda `router.push()` jika sesi login masih dimuat agar tidak bertabrakan dengan Route Guard.
 4. **Anti Memory Leak:** Saat komponen dilepas, fungsi cleanup `useEffect` memanggil `receivedSub.remove()` dan `responseSub.remove()`.
 
----
+<p align="center">
+  <img src="./assets/ps-divider.svg" alt="PlayStation Animated Divider" width="100%" />
+</p>
 
 ## Struktur Folder Proyek
 
@@ -408,7 +427,9 @@ Seluruh versi di bawah mengacu langsung pada `package.json` proyek saat ini:
 | **Native Device Access** | `expo-location`, `expo-calendar`, `expo-image-picker`, `expo-camera`, `expo-document-picker` | SDK `~58.0.x` | GPS titik antar, pengingat kalender HP, foto profil galeri, kamera verifikasi jaminan, dan lampiran dokumen |
 | **Grafis, Ikon & UX** | `react-native-svg`, `@expo/vector-icons`, `expo-haptics`, `react-native-safe-area-context` | `15.16.0` / `^15.0.2` / `~58.0.8` / `~5.11.1` | Ilustrasi vektor SVG, ikon `Ionicons` & `MaterialCommunityIcons`, umpan balik getar, dan *safe area* layar modern |
 
----
+<p align="center">
+  <img src="./assets/ps-divider.svg" alt="PlayStation Animated Divider" width="100%" />
+</p>
 
 ## Panduan Instalasi dan Konfigurasi
 

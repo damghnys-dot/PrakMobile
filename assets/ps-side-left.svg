@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 384" width="40" height="384" fill="none">
+  <defs>
+    <linearGradient id="fadeMaskGradL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="black" />
+      <stop offset="12%" stop-color="white" />
+      <stop offset="88%" stop-color="white" />
+      <stop offset="100%" stop-color="black" />
+    </linearGradient>
+    <mask id="fadeMaskL">
+      <rect x="0" y="0" width="40" height="384" fill="url(#fadeMaskGradL)" />
+    </mask>
+    <filter id="glowL" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <g id="psColumnL">
+      <!-- Triangle -->
+      <g transform="translate(20, 24)">
+        <g class="spin"><polygon points="0,-7 7,6 -7,6" stroke="#22C55E" stroke-width="2.2" stroke-linejoin="round" fill="none" /></g>
+      </g>
+      <!-- Square -->
+      <g transform="translate(20, 72)">
+        <g class="spin"><rect x="-6" y="-6" width="12" height="12" rx="1.8" stroke="#C084FC" stroke-width="2.2" fill="none" /></g>
+      </g>
+      <!-- Cross -->
+      <g transform="translate(20, 120)">
+        <g class="spin">
+          <line x1="-6" y1="-6" x2="6" y2="6" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" />
+          <line x1="6" y1="-6" x2="-6" y2="6" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" />
+        </g>
+      </g>
+      <!-- Circle -->
+      <g transform="translate(20, 168)">
+        <g class="spin"><circle cx="0" cy="0" r="6.5" stroke="#F43F5E" stroke-width="2.2" fill="none" /></g>
+      </g>
+    </g>
+  </defs>
+
+  <style>
+    .scroll-up { animation: moveUp 5s linear infinite; }
+    .spin { animation: selfSpin 4.5s linear infinite; }
+    @keyframes moveUp {
+      from { transform: translateY(0px); }
+      to   { transform: translateY(-192px); }
+    }
+    @keyframes selfSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+  </style>
+
+  <g mask="url(#fadeMaskL)">
+    <line x1="20" y1="0" x2="20" y2="384" stroke="#0194F3" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="5 7" />
+    <g class="scroll-up" filter="url(#glowL)">
+      <use href="#psColumnL" y="0" />
+      <use href="#psColumnL" y="192" />
+      <use href="#psColumnL" y="384" />
+    </g>
+  </g>
+</svg>
