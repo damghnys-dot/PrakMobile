@@ -19,6 +19,10 @@
 
 **From Classic Legends to Next-Gen Power — Sewa Konsol Impianmu dalam Satu Genggaman.**
 
+<p align="center">
+  <img src="./assets/ps-animation.svg" alt="TRIO PlayStation DualSense Animation" width="760" />
+</p>
+
 </div>
 
 ---
