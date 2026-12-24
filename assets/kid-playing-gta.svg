@@ -1,0 +1,537 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" width="860" height="360" fill="none">
+  <defs>
+    <!-- Room & Card Gradients -->
+    <linearGradient id="roomBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060D1C" />
+      <stop offset="55%" stop-color="#0D1B35" />
+      <stop offset="100%" stop-color="#081226" />
+    </linearGradient>
+
+    <linearGradient id="frameBorder" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0194F3" stop-opacity="0.35" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#EC4899" stop-opacity="0.5" />
+    </linearGradient>
+
+    <linearGradient id="tvBacklight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EC4899" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#F97316" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#0194F3" stop-opacity="0.55" />
+    </linearGradient>
+
+    <linearGradient id="tvLightBeam" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22" />
+      <stop offset="55%" stop-color="#EC4899" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#060D1C" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- GTA Sunset Sky -->
+    <linearGradient id="gtaSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E1042" />
+      <stop offset="42%" stop-color="#9D174D" />
+      <stop offset="76%" stop-color="#F97316" />
+      <stop offset="100%" stop-color="#FDE047" />
+    </linearGradient>
+
+    <linearGradient id="gtaSun" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="60%" stop-color="#FB923C" />
+      <stop offset="100%" stop-color="#F43F5E" />
+    </linearGradient>
+
+    <linearGradient id="gtaRoad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B2E" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+
+    <linearGradient id="carBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+
+    <!-- Kid & Furniture Gradients -->
+    <linearGradient id="beanbagGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="60%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+
+    <linearGradient id="hoodieGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0194F3" />
+    </linearGradient>
+
+    <linearGradient id="ps5Plate" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="100%" stop-color="#CBD5E1" />
+    </linearGradient>
+
+    <filter id="glowStrong" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="glowSoft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <clipPath id="outerCardClip">
+      <rect x="8" y="8" width="844" height="344" rx="20" />
+    </clipPath>
+
+    <clipPath id="tvScreenClip">
+      <rect x="52" y="42" width="404" height="196" rx="5" />
+    </clipPath>
+  </defs>
+
+  <style>
+    .tv-glow { animation: tvFlicker 2.6s ease-in-out infinite; }
+    .road-dash { stroke-dasharray: 12 12; animation: roadMove 0.65s linear infinite; }
+    .gta-car { animation: carDrive 1.8s ease-in-out infinite; }
+    .exhaust-flame { animation: flamePulse 0.35s ease-in-out infinite; }
+    .wanted-star { animation: starBlink 0.9s steps(2, end) infinite; }
+    .siren-red { animation: sirenFlashA 0.7s ease-in-out infinite; }
+    .siren-blue { animation: sirenFlashB 0.7s ease-in-out infinite; }
+    .palm-sway { animation: swayTree 3.2s ease-in-out infinite; }
+    .kid-body { animation: kidPlay 1.4s ease-in-out infinite; }
+    .kid-head { animation: headNod 1.8s ease-in-out infinite; }
+    .kid-eye { animation: blinkEye 4.2s ease-in-out infinite; }
+    .controller-shake { animation: stickMove 0.9s ease-in-out infinite; }
+    .thumb-tap { animation: tapThumb 0.38s ease-in-out infinite; }
+    .ps5-led { animation: ledBreathe 2.2s ease-in-out infinite; }
+    .wifi-wave-1 { animation: wavePulse 1.6s ease-out infinite; }
+    .wifi-wave-2 { animation: wavePulse 1.6s ease-out infinite 0.5s; }
+    .pop-btn-1 { animation: floatButton 1.8s ease-out infinite; }
+    .pop-btn-2 { animation: floatButton 1.8s ease-out infinite 0.45s; }
+    .pop-btn-3 { animation: floatButton 1.8s ease-out infinite 0.9s; }
+    .pop-btn-4 { animation: floatButton 1.8s ease-out infinite 1.35s; }
+    .hex-led { animation: ledBreathe 3s ease-in-out infinite; }
+    .hud-font { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+    .mono-font { font-family: 'Fira Code', 'Consolas', monospace; }
+
+    @keyframes tvFlicker {
+      0%, 100% { opacity: 0.72; }
+      45% { opacity: 0.98; }
+      70% { opacity: 0.82; }
+    }
+    @keyframes roadMove {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes carDrive {
+      0%, 100% { transform: translate(0px, 0px); }
+      25% { transform: translate(-8px, -1.5px); }
+      50% { transform: translate(2px, 1px); }
+      75% { transform: translate(9px, -1px); }
+    }
+    @keyframes flamePulse {
+      0%, 100% { opacity: 0.45; transform: scaleY(0.8); }
+      50% { opacity: 1; transform: scaleY(1.25); }
+    }
+    @keyframes starBlink {
+      0% { opacity: 1; }
+      100% { opacity: 0.25; }
+    }
+    @keyframes sirenFlashA {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 0.1; }
+    }
+    @keyframes sirenFlashB {
+      0%, 100% { opacity: 0.1; }
+      50% { opacity: 0.85; }
+    }
+    @keyframes swayTree {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(3deg); }
+    }
+    @keyframes kidPlay {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes headNod {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-2.5deg); }
+    }
+    @keyframes blinkEye {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    @keyframes stickMove {
+      0%, 100% { transform: rotate(-3deg) translateY(0px); }
+      50% { transform: rotate(4deg) translateY(-2px); }
+    }
+    @keyframes tapThumb {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes ledBreathe {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    @keyframes wavePulse {
+      0% { opacity: 0.9; transform: scale(0.85); }
+      100% { opacity: 0; transform: scale(1.35); }
+    }
+    @keyframes floatButton {
+      0% { transform: translate(0px, 6px) scale(0.7); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translate(-10px, -28px) scale(1.05); opacity: 0; }
+    }
+  </style>
+
+  <!-- MAIN SCENE CLIPPED -->
+  <g clip-path="url(#outerCardClip)">
+    <!-- Room Wall -->
+    <rect x="8" y="8" width="844" height="344" fill="url(#roomBg)" />
+
+    <!-- Gaming Room Floor -->
+    <rect x="8" y="282" width="844" height="70" fill="#070E1C" />
+    <line x1="8" y1="282" x2="852" y2="282" stroke="#1E3A5F" stroke-width="1.5" />
+
+    <!-- Floor Soft Rug under Kid -->
+    <ellipse cx="678" cy="300" rx="140" ry="18" fill="#0F2244" stroke="#1D4ED8" stroke-opacity="0.35" stroke-width="1.2" />
+
+    <!-- Wall Neon Hexagon LED Panels (Right Wall Decor) -->
+    <g class="hex-led" filter="url(#glowSoft)">
+      <polygon points="650,46 666,55 666,73 650,82 634,73 634,55" fill="#0B1933" stroke="#38BDF8" stroke-width="2" />
+      <polygon points="684,65 700,74 700,92 684,101 668,92 668,74" fill="#0B1933" stroke="#EC4899" stroke-width="2" />
+      <polygon points="718,46 734,55 734,73 718,82 702,73 702,55" fill="#0B1933" stroke="#0194F3" stroke-width="2" />
+      <polygon points="752,65 768,74 768,92 752,101 736,92 736,74" fill="#0B1933" stroke="#A855F7" stroke-width="2" />
+    </g>
+
+    <!-- Wall Neon Sign: TRIO PS -->
+    <g transform="translate(698, 122)">
+      <rect x="-56" y="-13" width="112" height="24" rx="12" fill="#09152B" stroke="#0194F3" stroke-width="1.4" />
+      <text x="0" y="3" text-anchor="middle" class="mono-font" font-size="11" font-weight="700" letter-spacing="2.2" fill="#38BDF8" filter="url(#glowSoft)">TRIO PS</text>
+    </g>
+
+    <!-- TV Ambient Backlight Glow -->
+    <rect x="40" y="30" width="428" height="220" rx="16" fill="url(#tvBacklight)" filter="url(#glowStrong)" class="tv-glow" />
+
+    <!-- TV Screen Light Beam Illuminating the Kid -->
+    <polygon points="456,46 675,115 675,282 456,236" fill="url(#tvLightBeam)" class="tv-glow" />
+
+    <!-- ================================================= -->
+    <!-- MEDIA CABINET & PS5 CONSOLE (LEFT-CENTER)         -->
+    <!-- ================================================= -->
+    <!-- TV Cabinet -->
+    <rect x="34" y="264" width="496" height="44" rx="6" fill="#0F1B33" stroke="#1E3A5F" stroke-width="1.5" />
+    <rect x="48" y="272" width="142" height="28" rx="4" fill="#162544" stroke="#253D6B" stroke-width="1" />
+    <rect x="202" y="272" width="142" height="28" rx="4" fill="#162544" stroke="#253D6B" stroke-width="1" />
+    <rect x="356" y="272" width="160" height="28" rx="4" fill="#162544" stroke="#253D6B" stroke-width="1" />
+    <line x1="104" y1="286" x2="134" y2="286" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+    <line x1="258" y1="286" x2="288" y2="286" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+    <line x1="421" y1="286" x2="451" y2="286" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+    <!-- Cabinet Legs -->
+    <rect x="50" y="308" width="10" height="10" rx="2" fill="#0B1326" />
+    <rect x="504" y="308" width="10" height="10" rx="2" fill="#0B1326" />
+
+    <!-- PS5 Console Standing Upright Next to TV -->
+    <g transform="translate(480, 174)">
+      <!-- PS5 Base Stand -->
+      <ellipse cx="18" cy="89" rx="18" ry="3.5" fill="#020617" />
+      <!-- Center Black Glossy Core -->
+      <rect x="9" y="4" width="18" height="84" rx="4" fill="#0F172A" />
+      <!-- Left White Curved Plate -->
+      <path d="M 4,0 C 12,4 12,80 6,88 L 11,88 L 11,4 Z" fill="url(#ps5Plate)" />
+      <!-- Right White Curved Plate -->
+      <path d="M 32,0 C 24,4 24,80 30,88 L 25,88 L 25,4 Z" fill="url(#ps5Plate)" />
+      <!-- Iconic Glowing Blue PS5 LED Strip -->
+      <line x1="11.5" y1="10" x2="11.5" y2="76" stroke="#00D4FF" stroke-width="2" filter="url(#glowSoft)" class="ps5-led" />
+      <line x1="24.5" y1="10" x2="24.5" y2="76" stroke="#00D4FF" stroke-width="2" filter="url(#glowSoft)" class="ps5-led" />
+      <!-- Mini PS5 Label -->
+      <text x="18" y="-6" text-anchor="middle" class="mono-font" font-size="8.5" font-weight="700" fill="#93C5FD">PS5</text>
+    </g>
+
+    <!-- Wireless Connection Signal between PS5 and Controller -->
+    <g transform="translate(534, 212)">
+      <path d="M 0,-10 A 14,14 0 0,1 0,10" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" fill="none" class="wifi-wave-1" />
+      <path d="M 8,-15 A 20,20 0 0,1 8,15" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round" fill="none" class="wifi-wave-2" />
+    </g>
+
+    <!-- ================================================= -->
+    <!-- 4K TV BEZEL & ANIMATED GTA V GAMEPLAY SCREEN      -->
+    <!-- ================================================= -->
+    <!-- TV Stand -->
+    <rect x="234" y="246" width="40" height="14" fill="#1E293B" />
+    <rect x="196" y="258" width="116" height="6" rx="3" fill="#334155" />
+
+    <!-- TV Outer Frame -->
+    <rect x="44" y="34" width="420" height="212" rx="11" fill="#0B1221" stroke="#334155" stroke-width="2.5" />
+    <!-- TV Power Indicator LED -->
+    <circle cx="254" cy="242" r="2" fill="#38BDF8" />
+
+    <!-- GTA V SCREEN CONTENT -->
+    <g clip-path="url(#tvScreenClip)">
+      <!-- Sunset Sky -->
+      <rect x="52" y="42" width="404" height="122" fill="url(#gtaSky)" />
+
+      <!-- Retro Los Santos Sun -->
+      <circle cx="254" cy="144" r="36" fill="url(#gtaSun)" />
+      <!-- Sunset Scan Slices across Sun -->
+      <rect x="215" y="148" width="78" height="2.5" fill="#F97316" opacity="0.65" />
+      <rect x="215" y="154" width="78" height="3" fill="#DB2777" opacity="0.55" />
+
+      <!-- Subtle Police Siren Glow on Horizon Corners -->
+      <circle cx="90" cy="145" r="24" fill="#EF4444" filter="url(#glowStrong)" class="siren-red" />
+      <circle cx="420" cy="145" r="24" fill="#3B82F6" filter="url(#glowStrong)" class="siren-blue" />
+
+      <!-- Los Santos Skyline Silhouette (including Maze Bank Tower) -->
+      <path d="M 52,162 L 52,138 L 72,138 L 72,126 L 94,126 L 94,144 L 116,144 L 116,118 L 136,118 L 136,136 L 160,136 L 160,112 L 178,112 L 178,142 L 200,142 L 200,128 L 222,128 L 222,146 L 284,146 L 284,122 L 302,122 L 302,94 L 314,88 L 326,94 L 326,126 L 344,126 L 344,114 L 366,114 L 366,138 L 392,138 L 392,124 L 418,124 L 418,140 L 456,140 L 456,162 Z"
+            fill="#140D2A" />
+      <!-- Tiny Glowing Building Windows -->
+      <g fill="#FDE047" opacity="0.7">
+        <rect x="122" y="124" width="3" height="3" />
+        <rect x="128" y="130" width="3" height="3" />
+        <rect x="165" y="118" width="3" height="3" />
+        <rect x="165" y="126" width="3" height="3" />
+        <rect x="308" y="98" width="4" height="3" />
+        <rect x="316" y="106" width="4" height="3" />
+        <rect x="308" y="114" width="4" height="3" />
+        <rect x="350" y="120" width="3" height="3" />
+        <rect x="398" y="130" width="3" height="3" />
+      </g>
+
+      <!-- Left & Right Palm Tree Silhouettes (Swaying) -->
+      <g transform="translate(88, 162)">
+        <g class="palm-sway">
+          <path d="M 0,0 Q -6,-26 -14,-44" stroke="#0E081F" stroke-width="4" fill="none" />
+          <path d="M -14,-44 Q -32,-48 -38,-36" stroke="#0E081F" stroke-width="3" fill="none" />
+          <path d="M -14,-44 Q -24,-58 -8,-60" stroke="#0E081F" stroke-width="3" fill="none" />
+          <path d="M -14,-44 Q 4,-54 12,-40" stroke="#0E081F" stroke-width="3" fill="none" />
+          <path d="M -14,-44 Q -2,-38 6,-28" stroke="#0E081F" stroke-width="2.5" fill="none" />
+        </g>
+      </g>
+      <g transform="translate(422, 162)">
+        <g class="palm-sway">
+          <path d="M 0,0 Q 6,-24 12,-42" stroke="#0E081F" stroke-width="4" fill="none" />
+          <path d="M 12,-42 Q 30,-48 36,-36" stroke="#0E081F" stroke-width="3" fill="none" />
+          <path d="M 12,-42 Q 20,-58 4,-58" stroke="#0E081F" stroke-width="3" fill="none" />
+          <path d="M 12,-42 Q -6,-52 -14,-38" stroke="#0E081F" stroke-width="3" fill="none" />
+        </g>
+      </g>
+
+      <!-- Ground & Highway Perspective -->
+      <rect x="52" y="160" width="404" height="78" fill="#18122B" />
+      <!-- Asphalt Road Trapezoid -->
+      <polygon points="214,160 294,160 404,238 104,238" fill="url(#gtaRoad)" />
+      <!-- Glowing Neon Road Curbs -->
+      <line x1="214" y1="160" x2="104" y2="238" stroke="#EC4899" stroke-width="2.2" />
+      <line x1="294" y1="160" x2="404" y2="238" stroke="#38BDF8" stroke-width="2.2" />
+      <!-- Animated Moving Highway Center Line -->
+      <line x1="254" y1="160" x2="254" y2="238" stroke="#FACC15" stroke-width="3" class="road-dash" />
+
+      <!-- Animated GTA Sports Car (Third-Person Chase View) -->
+      <g transform="translate(254, 206)">
+        <g class="gta-car">
+          <!-- Car Ground Shadow -->
+          <ellipse cx="0" cy="14" rx="34" ry="6" fill="#020617" opacity="0.75" />
+          <!-- Tires -->
+          <rect x="-30" y="3" width="11" height="12" rx="3" fill="#090D16" />
+          <rect x="19" y="3" width="11" height="12" rx="3" fill="#090D16" />
+          <!-- Rear Spoiler -->
+          <rect x="-26" y="-12" width="52" height="3.5" rx="1.5" fill="#0F172A" />
+          <rect x="-18" y="-9" width="3.5" height="6" fill="#0F172A" />
+          <rect x="14.5" y="-9" width="3.5" height="6" fill="#0F172A" />
+          <!-- Main Supercar Rear Body -->
+          <path d="M -27,-3 L -20,-16 L 20,-16 L 27,-3 L 31,4 L 31,11 L -31,11 L -31,4 Z" fill="url(#carBody)" stroke="#7DD3FC" stroke-width="1" />
+          <!-- Rear Windshield -->
+          <polygon points="-16,-14 16,-14 21,-4 -21,-4" fill="#0B132B" />
+          <!-- Glowing Red Tail Lights -->
+          <rect x="-27" y="-1" width="14" height="4.5" rx="1.5" fill="#FF1E56" filter="url(#glowSoft)" />
+          <rect x="13" y="-1" width="14" height="4.5" rx="1.5" fill="#FF1E56" filter="url(#glowSoft)" />
+          <!-- License Plate -->
+          <rect x="-8" y="1" width="16" height="6" rx="1" fill="#FEF08A" />
+          <text x="0" y="5.5" text-anchor="middle" class="mono-font" font-size="4.5" font-weight="700" fill="#0F172A">TRIO</text>
+          <!-- Animated Nitro Exhaust Flames -->
+          <polygon points="-16,10 -12,10 -14,18" fill="#38BDF8" class="exhaust-flame" />
+          <polygon points="12,10 16,10 14,18" fill="#38BDF8" class="exhaust-flame" />
+        </g>
+      </g>
+
+      <!-- ================= GTA V HUD OVERLAY ================= -->
+      <!-- Top-Left GTA V Logo Badge -->
+      <g transform="translate(64, 52)">
+        <rect x="0" y="0" width="76" height="22" rx="4" fill="#020617" fill-opacity="0.72" stroke="#FACC15" stroke-width="1.2" />
+        <text x="10" y="15" class="hud-font" font-size="12" font-weight="900" fill="#FFFFFF">GTA</text>
+        <text x="41" y="15" class="hud-font" font-size="13" font-weight="900" fill="#22C55E">V</text>
+        <text x="53" y="14" class="mono-font" font-size="7" font-weight="700" fill="#FACC15">4K</text>
+      </g>
+
+      <!-- Top-Right Cash & Blinking Wanted Stars -->
+      <g transform="translate(444, 52)">
+        <rect x="-98" y="-2" width="102" height="36" rx="5" fill="#020617" fill-opacity="0.6" />
+        <text x="-4" y="12" text-anchor="end" class="hud-font" font-size="13" font-weight="800" fill="#4ADE80">$999,450</text>
+        <!-- 3 Active Blinking Stars + 2 Dim Stars -->
+        <g transform="translate(-4, 27)" text-anchor="end" font-size="12">
+          <text x="-58" y="0" fill="#FACC15" class="wanted-star">★</text>
+          <text x="-44" y="0" fill="#FACC15" class="wanted-star">★</text>
+          <text x="-30" y="0" fill="#FACC15" class="wanted-star">★</text>
+          <text x="-16" y="0" fill="#64748B">★</text>
+          <text x="-2" y="0" fill="#64748B">★</text>
+        </g>
+      </g>
+
+      <!-- Bottom-Left GTA Mini-Map Radar + Health/Armor Bars -->
+      <g transform="translate(64, 178)">
+        <rect x="0" y="0" width="66" height="40" rx="3" fill="#0B1324" fill-opacity="0.88" stroke="#94A3B8" stroke-width="1.5" />
+        <!-- Radar Streets -->
+        <line x1="0" y1="16" x2="66" y2="16" stroke="#334155" stroke-width="2" />
+        <line x1="28" y1="0" x2="28" y2="40" stroke="#334155" stroke-width="2.5" />
+        <line x1="48" y1="0" x2="48" y2="40" stroke="#334155" stroke-width="1.5" />
+        <!-- Player Waypoint Arrow -->
+        <polygon points="28,15 32,25 28,22 24,25" fill="#38BDF8" />
+        <!-- Mission Blip -->
+        <circle cx="52" cy="11" r="2.8" fill="#F43F5E" class="wanted-star" />
+        <!-- Green Health Bar -->
+        <rect x="0" y="43" width="32" height="5" rx="1.5" fill="#14532D" />
+        <rect x="0" y="43" width="28" height="5" rx="1.5" fill="#22C55E" />
+        <!-- Blue Armor Bar -->
+        <rect x="34" y="43" width="32" height="5" rx="1.5" fill="#1E3A8A" />
+        <rect x="34" y="43" width="25" height="5" rx="1.5" fill="#38BDF8" />
+      </g>
+
+      <!-- Bottom-Right Street Location Label -->
+      <text x="444" y="228" text-anchor="end" class="hud-font" font-size="9" font-weight="700" letter-spacing="1" fill="#F8FAFC" opacity="0.9">VINEWOOD BLVD • LOS SANTOS</text>
+    </g>
+
+    <!-- ================================================= -->
+    <!-- KID GAMER SITTING ON BEANBAG HOLDING DUALSENSE    -->
+    <!-- ================================================= -->
+    <!-- Cozy Gaming Beanbag -->
+    <path d="M 650,296 C 632,286 636,246 664,234 C 682,226 694,200 726,204 C 762,208 776,246 766,278 C 758,298 730,304 696,304 C 674,304 660,302 650,296 Z"
+          fill="url(#beanbagGrad)" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5" />
+    <!-- Beanbag Crease Highlight -->
+    <path d="M 664,284 Q 704,292 746,278" stroke="#60A5FA" stroke-opacity="0.3" stroke-width="2" fill="none" />
+
+    <!-- Snack Cup Next to Beanbag -->
+    <g transform="translate(792, 268)">
+      <polygon points="2,6 20,6 17,32 5,32" fill="#0194F3" stroke="#7DD3FC" stroke-width="1" />
+      <rect x="0" y="3" width="22" height="4" rx="2" fill="#F8FAFC" />
+      <line x1="11" y1="3" x2="15" y2="-8" stroke="#F43F5E" stroke-width="2.2" stroke-linecap="round" />
+    </g>
+
+    <!-- Animated Kid Character -->
+    <g transform="translate(686, 218)">
+      <g class="kid-body">
+        <!-- Legs & Jeans (Sitting Forward toward TV) -->
+        <path d="M -2,36 L -54,32 C -64,32 -70,40 -72,56 L -74,72 L -56,74 L -50,52 L -6,54 Z" fill="#1E293B" stroke="#334155" stroke-width="1.2" />
+        <!-- Back Leg -->
+        <path d="M 10,42 L -36,42 L -46,72 L -30,74 L -24,56 L 12,56 Z" fill="#0F172A" />
+
+        <!-- Sneakers -->
+        <path d="M -76,70 L -56,70 L -54,82 L -84,82 C -86,76 -82,70 -76,70 Z" fill="#F8FAFC" stroke="#0194F3" stroke-width="1.5" />
+        <rect x="-84" y="79" width="30" height="3.5" rx="1.5" fill="#0194F3" />
+        <path d="M -48,70 L -28,70 L -26,82 L -54,82 C -56,76 -53,70 -48,70 Z" fill="#E2E8F0" stroke="#0284C7" stroke-width="1.2" />
+
+        <!-- Hoodie Torso (Leaning slightly forward excitedly) -->
+        <path d="M -14,-18 C -2,-20 18,-14 24,6 C 28,22 22,42 4,46 L -22,44 C -26,26 -24,0 -14,-18 Z"
+              fill="url(#hoodieGrad)" stroke="#7DD3FC" stroke-opacity="0.45" stroke-width="1.2" />
+        <!-- Hoodie Collar / Hood Fold -->
+        <path d="M -6,-18 C 8,-22 24,-12 24,-2 C 14,-2 4,-8 -6,-18 Z" fill="#0369A1" />
+
+        <!-- Kid Head (Facing Left toward TV) -->
+        <g transform="translate(-8, -38)">
+          <g class="kid-head">
+            <!-- Neck -->
+            <rect x="-2" y="14" width="12" height="10" rx="4" fill="#FDBA74" />
+            <!-- Head / Face Shape -->
+            <circle cx="0" cy="0" r="22" fill="#FED7AA" />
+            <!-- Soft TV Screen Light Reflection on Face -->
+            <path d="M -22,0 A 22,22 0 0,1 -6,-20 L -10,18 A 22,22 0 0,1 -22,0 Z" fill="#38BDF8" opacity="0.16" />
+            <!-- Stylish Hair -->
+            <path d="M -20,-8 C -22,-22 -6,-30 12,-24 C 24,-20 28,-4 22,12 C 16,6 16,-4 10,-8 C 2,-12 -10,-6 -20,-8 Z" fill="#0F172A" />
+            <path d="M -18,-12 C -12,-22 -2,-24 4,-18" stroke="#334155" stroke-width="2" stroke-linecap="round" fill="none" />
+            <!-- Expressive Eye (Blinking) -->
+            <g transform="translate(-11, -1)">
+              <g class="kid-eye">
+                <ellipse cx="0" cy="0" rx="3" ry="3.8" fill="#0F172A" />
+                <circle cx="-1" cy="-1.2" r="1.1" fill="#FFFFFF" />
+              </g>
+            </g>
+            <!-- Eyebrow (Focused) -->
+            <path d="M -15,-7 Q -11,-9 -7,-6.5" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round" fill="none" />
+            <!-- Happy Excited Smile -->
+            <path d="M -15,8 Q -10,12 -5,9" stroke="#9A3412" stroke-width="1.8" stroke-linecap="round" fill="none" />
+            <!-- Cute Cheek Blush -->
+            <ellipse cx="-6" cy="5" rx="3.5" ry="2" fill="#FB7185" opacity="0.35" />
+
+            <!-- Gaming Headphones -->
+            <!-- Headband -->
+            <path d="M -2,-23 C 12,-25 22,-14 20,2" stroke="#1E293B" stroke-width="5" stroke-linecap="round" fill="none" />
+            <!-- Earcup with Glowing Cyan Ring -->
+            <ellipse cx="9" cy="2" rx="8.5" ry="10.5" fill="#0F172A" stroke="#334155" stroke-width="1.5" />
+            <ellipse cx="9" cy="2" rx="4.5" ry="6" fill="#0B1324" stroke="#00D4FF" stroke-width="1.8" filter="url(#glowSoft)" class="ps5-led" />
+            <!-- Mic Boom -->
+            <path d="M 4,8 Q -6,15 -14,12" stroke="#334155" stroke-width="2" stroke-linecap="round" fill="none" />
+            <circle cx="-14.5" cy="12" r="2" fill="#38BDF8" />
+          </g>
+        </g>
+
+        <!-- Back Arm Reaching to Controller -->
+        <path d="M -14,-4 L -44,6 L -66,4" stroke="#0284C7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        <!-- Front Arm Reaching to Controller -->
+        <path d="M 4,-2 L -28,14 L -58,10" stroke="#38BDF8" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+        <!-- PLAYSTATION DUALSENSE CONTROLLER IN KID'S HANDS -->
+        <g transform="translate(-74, 8)">
+          <g class="controller-shake">
+            <!-- DualSense White Body (Side-3/4 Angle) -->
+            <path d="M -18,-10 L 14,-10 C 21,-10 25,-3 24,6 C 23,13 17,15 12,10 L 6,4 L -10,4 L -16,11 C -21,15 -26,11 -25,4 C -24,-4 -22,-10 -18,-10 Z"
+                  fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2" />
+            <!-- Black Center Grip & Touchpad -->
+            <rect x="-11" y="-9" width="18" height="9" rx="2.5" fill="#0F172A" />
+            <!-- Glowing Blue Lightbar Facing TV -->
+            <line x1="-13" y1="-8" x2="-11" y2="0" stroke="#00D4FF" stroke-width="2.4" stroke-linecap="round" filter="url(#glowSoft)" class="ps5-led" />
+            <line x1="9" y1="-8" x2="7" y2="0" stroke="#00D4FF" stroke-width="2.4" stroke-linecap="round" filter="url(#glowSoft)" class="ps5-led" />
+            <!-- Analog Sticks -->
+            <circle cx="-7" cy="2" r="3" fill="#1E293B" />
+            <circle cx="5" cy="2" r="3" fill="#1E293B" />
+
+            <!-- Kid's Hands Gripping Controller -->
+            <circle cx="-18" cy="2" r="6.5" fill="#FED7AA" />
+            <circle cx="15" cy="3" r="6.8" fill="#FED7AA" />
+            <!-- Animated Thumbs Tapping Buttons -->
+            <ellipse cx="-11" cy="-2" rx="4" ry="2.6" fill="#FDBA74" class="thumb-tap" />
+            <ellipse cx="9" cy="-1.5" rx="4" ry="2.6" fill="#FDBA74" class="thumb-tap" />
+          </g>
+        </g>
+
+        <!-- Floating Neon PlayStation Action Buttons Above Controller -->
+        <g transform="translate(-82, -16)">
+          <g class="pop-btn-1" filter="url(#glowSoft)">
+            <polygon points="0,-6 6,5 -6,5" stroke="#22C55E" stroke-width="2" fill="none" />
+          </g>
+          <g class="pop-btn-2" transform="translate(14, 2)" filter="url(#glowSoft)">
+            <circle cx="0" cy="0" r="5" stroke="#F43F5E" stroke-width="2" fill="none" />
+          </g>
+          <g class="pop-btn-3" transform="translate(-10, 4)" filter="url(#glowSoft)">
+            <line x1="-4.5" y1="-4.5" x2="4.5" y2="4.5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="4.5" y1="-4.5" x2="-4.5" y2="4.5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+          <g class="pop-btn-4" transform="translate(6, -4)" filter="url(#glowSoft)">
+            <rect x="-4.5" y="-4.5" width="9" height="9" rx="1.2" stroke="#C084FC" stroke-width="2" fill="none" />
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- Bottom Status Strip -->
+    <rect x="8" y="324" width="844" height="28" fill="#040914" fill-opacity="0.88" />
+    <line x1="8" y1="324" x2="852" y2="324" stroke="#1E3A5F" stroke-width="1" />
+    <text x="430" y="342" text-anchor="middle" class="mono-font" font-size="11" font-weight="600" letter-spacing="2" fill="#93C5FD">
+      PLAYING: GTA V (LOS SANTOS)  •  PS5 4K HDR  •  DUALSENSE CONNECTED
+    </text>
+  </g>
+
+  <!-- Outer Glowing Card Border -->
+  <rect x="8" y="8" width="844" height="344" rx="20" stroke="url(#frameBorder)" stroke-width="1.8" />
+</svg>

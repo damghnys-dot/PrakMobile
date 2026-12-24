@@ -148,6 +148,22 @@ Aplikasi **TRIO PlayStation** dikembangkan secara bertahap mengikuti kurikulum *
 
 ---
 
+## 🎮 Vibe Bermain di TRIO PlayStation — Next-Gen Gaming di Genggaman
+
+<p align="center">
+  <img src="./assets/kid-playing-gta.svg" alt="Animasi Bermain GTA V di PS5 dengan Stik DualSense - TRIO PlayStation" width="820" />
+</p>
+
+> **Sensasi Main *Grand Theft Auto V (Los Santos)* di Layar 4K HDR dengan Stik DualSense — Seru, Nyaman, dan Bebas Ribet!**
+
+Ilustrasi animasi di atas menggambarkan pengalaman nyata yang ingin dihadirkan oleh **TRIO PlayStation** bagi setiap gamer dan mahasiswa:
+
+- **Visual 4K HDR & Konsol Terawat (PS3, PS4, PS5 & Xbox):** Menikmati judul-judul legendaris seperti **GTA V**, **EA Sports FC**, hingga game eksklusif generasi terbaru dengan performa mulus tanpa *lag*, baik main di tempat (*Game Corner*) maupun sewa bawa pulang ke kos/rumah.
+- **Stik DualSense Original & Responsif:** Setiap paket dilengkapi stik original bergetar presisi untuk kontrol berkendara dan aksi yang imersif — cukup pilih paket di aplikasi, tentukan tanggal sewa, dan unit siap meluncur.
+- **Sewa Tanpa Khawatir Lupa Waktu:** Berkat integrasi **GPS Pengantaran** (`expo-location`), **Pengingat Kalender HP** (`expo-calendar`), serta **Push Notification & Deep Linking** (`FCM V1` & `APNs`), penyewa bisa fokus menuntaskan misi di *Los Santos* sementara aplikasi otomatis mengingatkan jadwal pengembalian unit.
+
+---
+
 ## Alur Logika dan Arsitektur Aplikasi
 
 ### Alur 1 — Autentikasi, Session Persistence & Route Guard
