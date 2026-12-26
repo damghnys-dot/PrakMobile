@@ -15,11 +15,11 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AuthBottomWave, AuthHeaderArt } from "../../components/AuthHeaderArt";
+import { AuthHeaderArt, AuthHeaderMode } from "../../components/AuthHeaderArt";
 import { UserRole } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
 
-type AuthMode = "welcome" | "login" | "register";
+type AuthMode = AuthHeaderMode;
 
 const safeSelection = async () => {
   if (Platform.OS === "web") return;
@@ -49,6 +49,7 @@ export default function LoginScreen() {
   const [callsign, setCallsign] = useState<string>("");
   const [whatsapp, setWhatsapp] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [rememberMe, setRememberMe] = useState<boolean>(true);
   const [agreedTerms, setAgreedTerms] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [resettingPassword, setResettingPassword] = useState<boolean>(false);
@@ -166,7 +167,7 @@ export default function LoginScreen() {
 
     if (!cleanCallsign) {
       await safeNotify(Haptics.NotificationFeedbackType.Error);
-      setErrorMsg("Nama Lengkap / Callsign wajib diisi saat mendaftar.");
+      setErrorMsg("Nama Lengkap wajib diisi saat mendaftar.");
       return;
     }
 
@@ -185,7 +186,7 @@ export default function LoginScreen() {
     if (!agreedTerms) {
       await safeNotify(Haptics.NotificationFeedbackType.Error);
       setErrorMsg(
-        "Harap centang persetujuan Syarat & Ketentuan Rental terlebih dahulu.",
+        "Harap centang persetujuan Syarat & Ketentuan terlebih dahulu.",
       );
       return;
     }
@@ -244,351 +245,379 @@ export default function LoginScreen() {
       >
         <ScrollView
           style={styles.flex}
-          contentContainerStyle={[
-            styles.scrollContent,
-            {
-              paddingBottom:
-                mode === "welcome" ? 0 : Math.max(insets.bottom + 44, 48),
-            },
-          ]}
+          contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           bounces={false}
         >
-          {mode === "welcome" ? (
-            <View style={styles.welcomeColumn}>
-              <AuthHeaderArt variant="hero" />
+          <AuthHeaderArt
+            mode={mode}
+            onBack={
+              mode === "login"
+                ? () => switchMode("welcome")
+                : mode === "register"
+                  ? () => switchMode("login")
+                  : undefined
+            }
+          />
 
-              <View style={styles.welcomeCenter}>
-                <View style={styles.welcomeTextBlock}>
-                  <Text style={styles.welcomeTitle}>TRIO PLAYSTATION</Text>
-                  <Text style={styles.welcomeTagline}>
-                    Pusat Rental & Game Corner Terlengkap
-                  </Text>
-                  <Text style={styles.welcomeConsoles}>
-                    Sewa PS3 • PS4 • PS5 • Nintendo • Xbox
-                  </Text>
-                </View>
+          <View
+            style={[
+              styles.bottomSheet,
+              { paddingBottom: Math.max(insets.bottom + 20, 28) },
+            ]}
+          >
+            <View style={styles.sheetInner}>
+              {mode === "welcome" && (
+                <View style={styles.welcomeBody}>
+                  <View style={styles.welcomeCopy}>
+                    <Text style={styles.welcomeTitle} numberOfLines={1}>
+                      TRIO PLAYSTATION
+                    </Text>
+                    <Text style={styles.welcomeSubtitle}>
+                      {"PS4, PS5, Nintendo & Xbox siap\ndimainkan hari ini."}
+                    </Text>
+                  </View>
 
-                <View style={styles.welcomeButtons}>
                   <Pressable
                     style={({ pressed }) => [
                       styles.primaryPillButton,
+                      styles.welcomeCta,
                       pressed && styles.pressedScale,
                     ]}
                     onPress={() => switchMode("login")}
+                    accessibilityRole="button"
                   >
-                    <Text style={styles.primaryPillText}>Masuk / Login</Text>
-                  </Pressable>
-
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.secondaryPillButton,
-                      pressed && styles.pressed,
-                    ]}
-                    onPress={() => switchMode("register")}
-                  >
-                    <Text style={styles.secondaryPillText}>
-                      Daftar Akun Baru
-                    </Text>
+                    <Text style={styles.primaryPillText}>Mulai Sekarang</Text>
                   </Pressable>
                 </View>
-              </View>
+              )}
 
-              <AuthBottomWave />
-            </View>
-          ) : (
-            <View style={styles.screenColumn}>
-              <AuthHeaderArt
-                variant="compact"
-                onBack={() => switchMode("welcome")}
-              />
-
-              <View style={styles.formWrapper}>
-                <View style={styles.formHeader}>
-                  <Text style={styles.formTitle}>
-                    {mode === "login" ? "MASUK" : "DAFTAR AKUN"}
-                  </Text>
-                  <Text style={styles.formSubtitle}>
-                    {mode === "login"
-                      ? "Selamat datang kembali di TRIO PlayStation"
-                      : "Mulai sewa konsol impianmu hari ini"}
-                  </Text>
-                </View>
-
-                {errorMsg && (
-                  <View style={styles.errorBanner}>
-                    <Ionicons
-                      name="alert-circle-outline"
-                      size={18}
-                      color="#B91C1C"
-                    />
-                    <Text style={styles.errorBannerText}>{errorMsg}</Text>
-                  </View>
-                )}
-
-                {infoMsg && (
-                  <View style={styles.infoBanner}>
-                    <Ionicons
-                      name="information-circle-outline"
-                      size={18}
-                      color="#1D4ED8"
-                    />
-                    <Text style={styles.infoBannerText}>{infoMsg}</Text>
-                  </View>
-                )}
-
-                {mode === "login" ? (
-                  <View style={styles.formFields}>
-                    <View style={styles.inputBox}>
-                      <Ionicons
-                        name="mail-outline"
-                        size={19}
-                        color="#64748B"
-                      />
-                      <TextInput
-                        style={styles.textInput}
-                        value={email}
-                        onChangeText={setEmail}
-                        placeholder="Email (contoh: althof@gmail.com)"
-                        placeholderTextColor="#94A3B8"
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        editable={!isBusy}
-                        returnKeyType="next"
-                      />
-                    </View>
-
-                    <View style={styles.inputBox}>
-                      <Ionicons
-                        name="lock-closed-outline"
-                        size={19}
-                        color="#64748B"
-                      />
-                      <TextInput
-                        style={styles.textInput}
-                        value={password}
-                        onChangeText={setPassword}
-                        placeholder="Password"
-                        placeholderTextColor="#94A3B8"
-                        secureTextEntry={!showPassword}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        editable={!isBusy}
-                        returnKeyType="done"
-                        onSubmitEditing={handleLogin}
-                      />
-                      <Pressable
-                        onPress={() => setShowPassword((prev) => !prev)}
-                        hitSlop={10}
-                        disabled={isBusy}
-                      >
-                        <Ionicons
-                          name={showPassword ? "eye-outline" : "eye-off-outline"}
-                          size={20}
-                          color="#64748B"
-                        />
-                      </Pressable>
-                    </View>
-
-                    <View style={styles.forgotRow}>
-                      <Pressable
-                        onPress={handleForgotPassword}
-                        disabled={isBusy}
-                        hitSlop={8}
-                        style={({ pressed }) => [pressed && styles.pressed]}
-                      >
-                        <Text style={styles.forgotText}>
-                          {resettingPassword
-                            ? "Mengirim tautan..."
-                            : "Lupa Password?"}
-                        </Text>
-                      </Pressable>
-                    </View>
-
-                    <Pressable
-                      style={({ pressed }) => [
-                        styles.primaryPillButton,
-                        styles.ctaSpacing,
-                        isBusy && styles.disabledButton,
-                        pressed && styles.pressedScale,
-                      ]}
-                      onPress={handleLogin}
-                      disabled={isBusy}
-                    >
-                      {loading ? (
-                        <ActivityIndicator size="small" color="#FFFFFF" />
-                      ) : (
-                        <Text style={styles.primaryPillText}>
-                          MASUK SEKARANG
-                        </Text>
-                      )}
-                    </Pressable>
-
-                    <View style={styles.switchFooter}>
-                      <Text style={styles.switchPromptText}>
-                        Belum punya akun?{" "}
-                      </Text>
+              {mode === "login" && (
+                <View style={styles.formBody}>
+                  <View style={styles.formHeader}>
+                    <Text style={styles.formTitle}>Masuk</Text>
+                    <View style={styles.formSubRow}>
+                      <Text style={styles.formSubText}>Belum punya akun? </Text>
                       <Pressable
                         onPress={() => switchMode("register")}
                         disabled={isBusy}
                         hitSlop={8}
                         style={({ pressed }) => [pressed && styles.pressed]}
                       >
-                        <Text style={styles.switchLinkText}>
-                          Daftar Sekarang
-                        </Text>
+                        <Text style={styles.formSubLink}>Daftar</Text>
                       </Pressable>
                     </View>
                   </View>
-                ) : (
-                  <View style={styles.formFields}>
-                    <View style={styles.inputBox}>
-                      <Ionicons
-                        name="person-outline"
-                        size={19}
-                        color="#64748B"
-                      />
-                      <TextInput
-                        style={styles.textInput}
-                        value={callsign}
-                        onChangeText={setCallsign}
-                        placeholder="Nama Lengkap / Callsign"
-                        placeholderTextColor="#94A3B8"
-                        autoCapitalize="words"
-                        editable={!isBusy}
-                        returnKeyType="next"
-                      />
-                    </View>
 
-                    <View style={styles.inputBox}>
+                  {errorMsg && (
+                    <View style={styles.errorBanner}>
                       <Ionicons
-                        name="mail-outline"
-                        size={19}
-                        color="#64748B"
+                        name="alert-circle-outline"
+                        size={18}
+                        color="#B91C1C"
                       />
-                      <TextInput
-                        style={styles.textInput}
-                        value={email}
-                        onChangeText={setEmail}
-                        placeholder="Email"
-                        placeholderTextColor="#94A3B8"
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        editable={!isBusy}
-                        returnKeyType="next"
-                      />
+                      <Text style={styles.errorBannerText}>{errorMsg}</Text>
                     </View>
+                  )}
 
-                    <View style={styles.inputBox}>
+                  {infoMsg && (
+                    <View style={styles.infoBanner}>
                       <Ionicons
-                        name="logo-whatsapp"
-                        size={19}
-                        color="#64748B"
+                        name="information-circle-outline"
+                        size={18}
+                        color="#0267C1"
                       />
-                      <TextInput
-                        style={styles.textInput}
-                        value={whatsapp}
-                        onChangeText={setWhatsapp}
-                        placeholder="Nomor WhatsApp (contoh: 0812...)"
-                        placeholderTextColor="#94A3B8"
-                        keyboardType="phone-pad"
-                        editable={!isBusy}
-                        returnKeyType="next"
-                      />
+                      <Text style={styles.infoBannerText}>{infoMsg}</Text>
                     </View>
+                  )}
 
-                    <View style={styles.inputBox}>
+                  <View style={styles.inputBox}>
+                    <Ionicons name="mail-outline" size={19} color="#475569" />
+                    <TextInput
+                      style={styles.textInput}
+                      value={email}
+                      onChangeText={setEmail}
+                      placeholder="Email"
+                      placeholderTextColor="#94A3B8"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      editable={!isBusy}
+                      returnKeyType="next"
+                    />
+                  </View>
+
+                  <View style={styles.inputBox}>
+                    <Ionicons
+                      name="lock-closed-outline"
+                      size={19}
+                      color="#475569"
+                    />
+                    <TextInput
+                      style={styles.textInput}
+                      value={password}
+                      onChangeText={setPassword}
+                      placeholder="Password"
+                      placeholderTextColor="#94A3B8"
+                      secureTextEntry={!showPassword}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      editable={!isBusy}
+                      returnKeyType="done"
+                      onSubmitEditing={handleLogin}
+                    />
+                    <Pressable
+                      onPress={() => setShowPassword((prev) => !prev)}
+                      hitSlop={10}
+                      disabled={isBusy}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        showPassword
+                          ? "Sembunyikan password"
+                          : "Tampilkan password"
+                      }
+                    >
                       <Ionicons
-                        name="lock-closed-outline"
-                        size={19}
-                        color="#64748B"
+                        name={showPassword ? "eye-outline" : "eye-off-outline"}
+                        size={20}
+                        color="#94A3B8"
                       />
-                      <TextInput
-                        style={styles.textInput}
-                        value={password}
-                        onChangeText={setPassword}
-                        placeholder="Password (minimal 6 karakter)"
-                        placeholderTextColor="#94A3B8"
-                        secureTextEntry={!showPassword}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        editable={!isBusy}
-                        returnKeyType="done"
-                      />
-                      <Pressable
-                        onPress={() => setShowPassword((prev) => !prev)}
-                        hitSlop={10}
-                        disabled={isBusy}
-                      >
-                        <Ionicons
-                          name={showPassword ? "eye-outline" : "eye-off-outline"}
-                          size={20}
-                          color="#64748B"
-                        />
-                      </Pressable>
-                    </View>
+                    </Pressable>
+                  </View>
 
+                  <View style={styles.optionsRow}>
                     <Pressable
                       style={({ pressed }) => [
-                        styles.termsRow,
+                        styles.checkboxButton,
                         pressed && styles.pressed,
                       ]}
                       onPress={async () => {
                         await safeSelection();
-                        setAgreedTerms((prev) => !prev);
+                        setRememberMe((prev) => !prev);
                       }}
                       disabled={isBusy}
+                      hitSlop={8}
                     >
                       <Ionicons
-                        name={agreedTerms ? "checkbox" : "square-outline"}
-                        size={22}
-                        color={agreedTerms ? "#0194F3" : "#94A3B8"}
+                        name={rememberMe ? "checkbox" : "square-outline"}
+                        size={20}
+                        color={rememberMe ? "#0194F3" : "#94A3B8"}
                       />
-                      <Text style={styles.termsText}>
-                        Saya setuju dengan Syarat & Ketentuan Rental
-                      </Text>
+                      <Text style={styles.rememberText}>Ingat saya</Text>
                     </Pressable>
 
                     <Pressable
-                      style={({ pressed }) => [
-                        styles.primaryPillButton,
-                        styles.ctaSpacing,
-                        isBusy && styles.disabledButton,
-                        pressed && styles.pressedScale,
-                      ]}
-                      onPress={handleRegister}
+                      onPress={handleForgotPassword}
                       disabled={isBusy}
+                      hitSlop={8}
+                      style={({ pressed }) => [pressed && styles.pressed]}
                     >
-                      {loading ? (
-                        <ActivityIndicator size="small" color="#FFFFFF" />
-                      ) : (
-                        <Text style={styles.primaryPillText}>
-                          DAFTAR SEKARANG
-                        </Text>
-                      )}
-                    </Pressable>
-
-                    <View style={styles.switchFooter}>
-                      <Text style={styles.switchPromptText}>
-                        Sudah punya akun?{" "}
+                      <Text style={styles.forgotText}>
+                        {resettingPassword
+                          ? "Mengirim..."
+                          : "Lupa Password?"}
                       </Text>
+                    </Pressable>
+                  </View>
+
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.primaryPillButton,
+                      isBusy && styles.disabledButton,
+                      pressed && styles.pressedScale,
+                    ]}
+                    onPress={handleLogin}
+                    disabled={isBusy}
+                    accessibilityRole="button"
+                  >
+                    {loading ? (
+                      <ActivityIndicator size="small" color="#FFFFFF" />
+                    ) : (
+                      <Text style={styles.primaryPillText}>Masuk Sekarang</Text>
+                    )}
+                  </Pressable>
+
+                  <View style={styles.securityBadge}>
+                    <Ionicons
+                      name="lock-closed-outline"
+                      size={13}
+                      color="#64748B"
+                    />
+                    <Text style={styles.securityBadgeText}>
+                      Sesi Terenkripsi
+                    </Text>
+                  </View>
+                </View>
+              )}
+
+              {mode === "register" && (
+                <View style={styles.formBody}>
+                  <View style={styles.formHeader}>
+                    <Text style={styles.formTitle}>Daftar Akun</Text>
+                    <View style={styles.formSubRow}>
+                      <Text style={styles.formSubText}>Sudah punya akun? </Text>
                       <Pressable
                         onPress={() => switchMode("login")}
                         disabled={isBusy}
                         hitSlop={8}
                         style={({ pressed }) => [pressed && styles.pressed]}
                       >
-                        <Text style={styles.switchLinkText}>Masuk</Text>
+                        <Text style={styles.formSubLink}>Masuk</Text>
                       </Pressable>
                     </View>
                   </View>
-                )}
-              </View>
+
+                  {errorMsg && (
+                    <View style={styles.errorBanner}>
+                      <Ionicons
+                        name="alert-circle-outline"
+                        size={18}
+                        color="#B91C1C"
+                      />
+                      <Text style={styles.errorBannerText}>{errorMsg}</Text>
+                    </View>
+                  )}
+
+                  {infoMsg && (
+                    <View style={styles.infoBanner}>
+                      <Ionicons
+                        name="information-circle-outline"
+                        size={18}
+                        color="#0267C1"
+                      />
+                      <Text style={styles.infoBannerText}>{infoMsg}</Text>
+                    </View>
+                  )}
+
+                  <View style={styles.inputBox}>
+                    <Ionicons name="person-outline" size={19} color="#475569" />
+                    <TextInput
+                      style={styles.textInput}
+                      value={callsign}
+                      onChangeText={setCallsign}
+                      placeholder="Nama Lengkap"
+                      placeholderTextColor="#94A3B8"
+                      autoCapitalize="words"
+                      editable={!isBusy}
+                      returnKeyType="next"
+                    />
+                  </View>
+
+                  <View style={styles.inputBox}>
+                    <Ionicons name="mail-outline" size={19} color="#475569" />
+                    <TextInput
+                      style={styles.textInput}
+                      value={email}
+                      onChangeText={setEmail}
+                      placeholder="Email"
+                      placeholderTextColor="#94A3B8"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      editable={!isBusy}
+                      returnKeyType="next"
+                    />
+                  </View>
+
+                  <View style={styles.inputBox}>
+                    <Ionicons name="call-outline" size={19} color="#475569" />
+                    <TextInput
+                      style={styles.textInput}
+                      value={whatsapp}
+                      onChangeText={setWhatsapp}
+                      placeholder="No. WhatsApp"
+                      placeholderTextColor="#94A3B8"
+                      keyboardType="phone-pad"
+                      editable={!isBusy}
+                      returnKeyType="next"
+                    />
+                  </View>
+
+                  <View style={styles.inputBox}>
+                    <Ionicons
+                      name="lock-closed-outline"
+                      size={19}
+                      color="#475569"
+                    />
+                    <TextInput
+                      style={styles.textInput}
+                      value={password}
+                      onChangeText={setPassword}
+                      placeholder="Password"
+                      placeholderTextColor="#94A3B8"
+                      secureTextEntry={!showPassword}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      editable={!isBusy}
+                      returnKeyType="done"
+                    />
+                    <Pressable
+                      onPress={() => setShowPassword((prev) => !prev)}
+                      hitSlop={10}
+                      disabled={isBusy}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        showPassword
+                          ? "Sembunyikan password"
+                          : "Tampilkan password"
+                      }
+                    >
+                      <Ionicons
+                        name={showPassword ? "eye-outline" : "eye-off-outline"}
+                        size={20}
+                        color="#94A3B8"
+                      />
+                    </Pressable>
+                  </View>
+
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.termsRow,
+                      pressed && styles.pressed,
+                    ]}
+                    onPress={async () => {
+                      await safeSelection();
+                      setAgreedTerms((prev) => !prev);
+                    }}
+                    disabled={isBusy}
+                    hitSlop={6}
+                  >
+                    <Ionicons
+                      name={agreedTerms ? "checkbox" : "square-outline"}
+                      size={20}
+                      color={agreedTerms ? "#0194F3" : "#94A3B8"}
+                    />
+                    <Text style={styles.termsText}>
+                      Setuju{" "}
+                      <Text style={styles.termsHighlight}>
+                        Syarat &amp; Ketentuan
+                      </Text>
+                    </Text>
+                  </Pressable>
+
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.primaryPillButton,
+                      isBusy && styles.disabledButton,
+                      pressed && styles.pressedScale,
+                    ]}
+                    onPress={handleRegister}
+                    disabled={isBusy}
+                    accessibilityRole="button"
+                  >
+                    {loading ? (
+                      <ActivityIndicator size="small" color="#FFFFFF" />
+                    ) : (
+                      <Text style={styles.primaryPillText}>
+                        Daftar Sekarang
+                      </Text>
+                    )}
+                  </Pressable>
+                </View>
+              )}
             </View>
-          )}
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
@@ -598,85 +627,82 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#0267C1",
   },
   flex: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
+  },
+  bottomSheet: {
+    flex: 1,
     backgroundColor: "#FFFFFF",
-  },
-  screenColumn: {
-    flex: 1,
-    width: "100%",
-  },
-  welcomeColumn: {
-    flex: 1,
-    width: "100%",
-    justifyContent: "space-between",
-  },
-  welcomeCenter: {
-    flex: 1,
-    width: "100%",
-    maxWidth: 460,
-    alignSelf: "center",
-    justifyContent: "center",
-    paddingVertical: 16,
-  },
-  welcomeTextBlock: {
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    marginTop: -24,
     paddingHorizontal: 24,
+    paddingTop: 28,
+    zIndex: 3,
+  },
+  sheetInner: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 440,
+    alignSelf: "center",
+  },
+  welcomeBody: {
+    flex: 1,
     alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+  },
+  welcomeCopy: {
+    alignItems: "center",
+    width: "100%",
   },
   welcomeTitle: {
-    fontSize: 25,
+    fontSize: 22,
     fontWeight: "800",
-    color: "#0F172A",
+    color: "#0194F3",
     letterSpacing: 0.8,
     textAlign: "center",
   },
-  welcomeTagline: {
+  welcomeSubtitle: {
     fontSize: 14,
-    fontWeight: "600",
-    color: "#475569",
-    textAlign: "center",
-    marginTop: 8,
-  },
-  welcomeConsoles: {
-    fontSize: 12,
-    fontWeight: "600",
     color: "#64748B",
-    marginTop: 4,
+    lineHeight: 21,
     textAlign: "center",
+    marginTop: 10,
   },
-  welcomeButtons: {
-    marginTop: 26,
-    gap: 12,
-    paddingHorizontal: 24,
+  welcomeCta: {
+    marginTop: 32,
   },
-  formWrapper: {
+  formBody: {
     width: "100%",
-    maxWidth: 460,
-    alignSelf: "center",
-    paddingHorizontal: 24,
-    paddingTop: 8,
   },
   formHeader: {
-    alignItems: "center",
+    alignItems: "flex-start",
     marginBottom: 20,
   },
   formTitle: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: "800",
     color: "#0F172A",
-    textAlign: "center",
-    letterSpacing: 0.6,
   },
-  formSubtitle: {
-    fontSize: 13,
+  formSubRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 6,
+  },
+  formSubText: {
+    fontSize: 14,
     color: "#64748B",
-    textAlign: "center",
-    marginTop: 4,
+  },
+  formSubLink: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#0194F3",
   },
   errorBanner: {
     flexDirection: "row",
@@ -711,22 +737,18 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontWeight: "600",
-    color: "#1D4ED8",
+    color: "#0267C1",
     lineHeight: 18,
-  },
-  formFields: {
-    gap: 12,
   },
   inputBox: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
+    backgroundColor: "#F1F5F9",
     borderRadius: 12,
     height: 50,
     paddingHorizontal: 14,
+    marginBottom: 12,
   },
   textInput: {
     flex: 1,
@@ -734,82 +756,86 @@ const styles = StyleSheet.create({
     color: "#0F172A",
     paddingVertical: 0,
   },
-  forgotRow: {
-    alignItems: "flex-end",
-    marginTop: -2,
+  optionsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 2,
+    marginBottom: 22,
+  },
+  checkboxButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    minHeight: 32,
+  },
+  rememberText: {
+    fontSize: 13,
+    color: "#475569",
+    fontWeight: "500",
   },
   forgotText: {
-    color: "#0194F3",
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
+    color: "#0194F3",
   },
   termsRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    paddingVertical: 4,
+    gap: 8,
+    marginTop: 4,
+    marginBottom: 20,
+    minHeight: 32,
   },
   termsText: {
-    flex: 1,
     fontSize: 13,
     color: "#475569",
+    fontWeight: "500",
+  },
+  termsHighlight: {
+    color: "#0194F3",
     fontWeight: "600",
-    lineHeight: 18,
   },
   primaryPillButton: {
-    backgroundColor: "#FF5E1F",
-    height: 50,
-    borderRadius: 25,
+    backgroundColor: "#0194F3",
+    height: 52,
+    borderRadius: 26,
+    width: "100%",
     alignItems: "center",
     justifyContent: "center",
   },
   primaryPillText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "800",
-    letterSpacing: 0.4,
-  },
-  secondaryPillButton: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1.5,
-    borderColor: "#0194F3",
-    height: 50,
-    borderRadius: 25,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  secondaryPillText: {
-    color: "#0194F3",
-    fontSize: 15,
-    fontWeight: "800",
-  },
-  ctaSpacing: {
-    marginTop: 6,
+    fontWeight: "700",
+    letterSpacing: 0.2,
   },
   disabledButton: {
     opacity: 0.7,
   },
-  switchFooter: {
+  securityBadge: {
+    alignSelf: "center",
+    marginTop: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 999,
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    marginTop: 10,
+    gap: 6,
   },
-  switchPromptText: {
-    fontSize: 13,
+  securityBadgeText: {
+    fontSize: 12,
     color: "#64748B",
-    fontWeight: "600",
-  },
-  switchLinkText: {
-    fontSize: 13,
-    color: "#0194F3",
-    fontWeight: "800",
+    fontWeight: "500",
   },
   pressed: {
-    opacity: 0.75,
+    opacity: 0.72,
   },
   pressedScale: {
-    opacity: 0.85,
-    transform: [{ scale: 0.98 }],
+    opacity: 0.88,
+    transform: [{ scale: 0.985 }],
   },
 });
