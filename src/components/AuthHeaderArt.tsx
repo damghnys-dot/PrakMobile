@@ -28,7 +28,7 @@ export interface AuthHeaderArtProps {
   onBack?: () => void;
 }
 
-const CONSOLES_IMAGE = require("../../assets/images/logo-consoles.png");
+const LOGO_CONSOLES = require("../../assets/images/logo-consoles.png");
 
 export const AuthHeaderArt: React.FC<AuthHeaderArtProps> = ({
   mode,
@@ -42,9 +42,7 @@ export const AuthHeaderArt: React.FC<AuthHeaderArtProps> = ({
       ? Math.min(Math.max(Math.round(windowHeight * 0.55), 375), 480)
       : mode === "login"
         ? 250 + insets.top
-        : 205 + insets.top;
-
-  const gradientId = `authBlueGrad_${mode}`;
+        : 215 + insets.top;
 
   return (
     <View style={[styles.container, { height: headerHeight }]}>
@@ -56,18 +54,12 @@ export const AuthHeaderArt: React.FC<AuthHeaderArtProps> = ({
         style={styles.fillLayer}
       >
         <Defs>
-          <LinearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <LinearGradient id="authBlueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
             <Stop offset="0%" stopColor="#0194F3" />
             <Stop offset="100%" stopColor="#0267C1" />
           </LinearGradient>
         </Defs>
-        <Rect
-          x="0"
-          y="0"
-          width="400"
-          height="400"
-          fill={`url(#${gradientId})`}
-        />
+        <Rect x="0" y="0" width="400" height="400" fill="url(#authBlueGrad)" />
         {mode === "welcome" ? (
           <Path
             d="M44 220 C48 118 134 78 214 96 C296 114 368 158 358 258 C348 342 272 372 192 364 C104 356 40 318 44 220 Z"
@@ -199,7 +191,7 @@ export const AuthHeaderArt: React.FC<AuthHeaderArtProps> = ({
           style={styles.fillLayer}
         >
           <Polygon
-            points="178,46 186,60 170,60"
+            points="178,42 186,56 170,56"
             stroke="#FFFFFF"
             strokeWidth={1.8}
             opacity={0.28}
@@ -207,17 +199,17 @@ export const AuthHeaderArt: React.FC<AuthHeaderArtProps> = ({
           />
           <Circle
             cx={254}
-            cy={44}
+            cy={38}
             r={8}
             stroke="#FFFFFF"
             strokeWidth={1.8}
             opacity={0.28}
             fill="none"
           />
-          <G transform="rotate(12 332 52)" opacity={0.28}>
+          <G transform="rotate(12 332 46)" opacity={0.28}>
             <Rect
               x={325}
-              y={45}
+              y={39}
               width={14}
               height={14}
               rx={2}
@@ -229,25 +221,25 @@ export const AuthHeaderArt: React.FC<AuthHeaderArtProps> = ({
           <G opacity={0.28}>
             <Line
               x1={194}
-              y1={108}
+              y1={100}
               x2={205}
-              y2={119}
+              y2={111}
               stroke="#FFFFFF"
               strokeWidth={1.8}
               strokeLinecap="round"
             />
             <Line
               x1={205}
-              y1={108}
+              y1={100}
               x2={194}
-              y2={119}
+              y2={111}
               stroke="#FFFFFF"
               strokeWidth={1.8}
               strokeLinecap="round"
             />
           </G>
           <Circle
-            cx={160}
+            cx={162}
             cy={186}
             r={6}
             stroke="#FFFFFF"
@@ -262,69 +254,62 @@ export const AuthHeaderArt: React.FC<AuthHeaderArtProps> = ({
         <Svg
           width="100%"
           height="100%"
-          viewBox="0 0 390 210"
+          viewBox="0 0 390 215"
           preserveAspectRatio="xMidYMid meet"
           style={styles.fillLayer}
         >
           <Polygon
-            points="278,52 292,76 264,76"
+            points="214,34 222,48 206,48"
             stroke="#FFFFFF"
             strokeWidth={1.8}
             opacity={0.3}
             fill="none"
           />
           <Circle
-            cx={342}
-            cy={66}
-            r={13}
+            cx={276}
+            cy={34}
+            r={8}
             stroke="#FFFFFF"
             strokeWidth={1.8}
             opacity={0.3}
             fill="none"
           />
-          <G opacity={0.3}>
-            <Line
-              x1={266}
-              y1={116}
-              x2={288}
-              y2={138}
-              stroke="#FFFFFF"
-              strokeWidth={1.8}
-              strokeLinecap="round"
-            />
-            <Line
-              x1={288}
-              y1={116}
-              x2={266}
-              y2={138}
-              stroke="#FFFFFF"
-              strokeWidth={1.8}
-              strokeLinecap="round"
-            />
-          </G>
-          <G transform="rotate(14 338 128)" opacity={0.3}>
+          <G transform="rotate(14 344 40)" opacity={0.3}>
             <Rect
-              x={326}
-              y={116}
-              width={24}
-              height={24}
-              rx={3}
+              x={337}
+              y={33}
+              width={14}
+              height={14}
+              rx={2}
               stroke="#FFFFFF"
               strokeWidth={1.8}
               fill="none"
             />
           </G>
+          <G opacity={0.3}>
+            <Line
+              x1={188}
+              y1={86}
+              x2={199}
+              y2={97}
+              stroke="#FFFFFF"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+            />
+            <Line
+              x1={199}
+              y1={86}
+              x2={188}
+              y2={97}
+              stroke="#FFFFFF"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+            />
+          </G>
           <Circle
-            cx={224}
-            cy={44}
-            r={6}
-            stroke="#FFFFFF"
-            strokeWidth={1.8}
-            opacity={0.28}
-            fill="none"
-          />
-          <Polygon
-            points="230,152 238,166 222,166"
+            cx={182}
+            cy={158}
+            r={5.5}
             stroke="#FFFFFF"
             strokeWidth={1.8}
             opacity={0.28}
@@ -332,6 +317,32 @@ export const AuthHeaderArt: React.FC<AuthHeaderArtProps> = ({
           />
         </Svg>
       )}
+
+      <View
+        pointerEvents="none"
+        style={[
+          styles.logoLayer,
+          mode === "welcome"
+            ? styles.logoLayerWelcome
+            : mode === "login"
+              ? styles.logoLayerLogin
+              : styles.logoLayerRegister,
+        ]}
+      >
+        <Image
+          source={LOGO_CONSOLES}
+          fadeDuration={0}
+          resizeMode="contain"
+          style={
+            mode === "welcome"
+              ? styles.welcomeImage
+              : mode === "login"
+                ? styles.loginPeekImage
+                : styles.registerPeekImage
+          }
+          accessibilityLabel="Ilustrasi konsol PS5, Xbox, Nintendo Switch, dan stik controller"
+        />
+      </View>
 
       {mode !== "welcome" && onBack && (
         <Pressable
@@ -349,48 +360,24 @@ export const AuthHeaderArt: React.FC<AuthHeaderArtProps> = ({
         </Pressable>
       )}
 
-      {mode === "welcome" && (
+      {mode === "login" && (
         <View
           style={[
-            styles.welcomeImageWrap,
-            { paddingTop: Math.max(insets.top + 20, 28) },
+            styles.loginTitleWrap,
+            { paddingTop: Math.max(insets.top + 54, 62) },
           ]}
         >
-          <Image
-            source={CONSOLES_IMAGE}
-            style={styles.welcomeImage}
-            resizeMode="contain"
-            accessibilityLabel="Ilustrasi konsol PS5, Xbox, Nintendo Switch, dan stik controller"
-          />
+          <Text style={styles.loginTitle}>
+            {"Masuk &\nMulai Main\nHari Ini."}
+          </Text>
         </View>
-      )}
-
-      {mode === "login" && (
-        <>
-          <View
-            style={[
-              styles.loginTitleWrap,
-              { paddingTop: Math.max(insets.top + 54, 62) },
-            ]}
-          >
-            <Text style={styles.loginTitle}>
-              {"Masuk &\nMulai Main\nHari Ini."}
-            </Text>
-          </View>
-          <Image
-            source={CONSOLES_IMAGE}
-            style={styles.loginPeekImage}
-            resizeMode="contain"
-            accessibilityElementsHidden
-          />
-        </>
       )}
 
       {mode === "register" && (
         <View
           style={[
             styles.registerTitleWrap,
-            { paddingTop: Math.max(insets.top + 52, 58) },
+            { paddingTop: Math.max(insets.top + 50, 56) },
           ]}
         >
           <Text style={styles.registerTitle}>
@@ -416,6 +403,48 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
+  logoLayer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: "flex-end",
+    zIndex: 1,
+  },
+  logoLayerWelcome: {
+    alignItems: "center",
+    paddingBottom: 30,
+    paddingHorizontal: 16,
+  },
+  logoLayerLogin: {
+    alignItems: "flex-end",
+    paddingBottom: 10,
+    paddingHorizontal: 0,
+  },
+  logoLayerRegister: {
+    alignItems: "flex-end",
+    paddingBottom: 8,
+    paddingHorizontal: 0,
+  },
+  welcomeImage: {
+    width: "84%",
+    maxWidth: 310,
+    height: 240,
+    marginRight: 0,
+  },
+  loginPeekImage: {
+    width: 195,
+    maxWidth: 195,
+    height: 165,
+    marginRight: -12,
+  },
+  registerPeekImage: {
+    width: 180,
+    maxWidth: 180,
+    height: 150,
+    marginRight: -12,
+  },
   backButton: {
     position: "absolute",
     left: 16,
@@ -428,22 +457,9 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.72,
   },
-  welcomeImageWrap: {
-    flex: 1,
-    width: "100%",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    paddingBottom: 30,
-    paddingHorizontal: 16,
-  },
-  welcomeImage: {
-    width: "84%",
-    maxWidth: 310,
-    height: 240,
-  },
   loginTitleWrap: {
     paddingLeft: 24,
-    paddingRight: 165,
+    paddingRight: 185,
     paddingBottom: 32,
     justifyContent: "center",
     zIndex: 2,
@@ -455,18 +471,10 @@ const styles = StyleSheet.create({
     lineHeight: 33,
     letterSpacing: -0.2,
   },
-  loginPeekImage: {
-    position: "absolute",
-    right: -24,
-    bottom: -18,
-    width: 205,
-    height: 170,
-    zIndex: 1,
-  },
   registerTitleWrap: {
     paddingLeft: 24,
-    paddingRight: 150,
-    paddingBottom: 32,
+    paddingRight: 175,
+    paddingBottom: 30,
     justifyContent: "center",
     zIndex: 2,
   },
