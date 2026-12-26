@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Modal,
   Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -31,6 +33,7 @@ interface AccountMenuItem {
 export default function AkunTabScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { user } = useAuth();
 
   const metadataAvatarUrl =
@@ -40,6 +43,7 @@ export default function AkunTabScreen() {
       : null;
 
   const [avatarUrl, setAvatarUrl] = useState<string | null>(metadataAvatarUrl);
+  const [showAvatarPreview, setShowAvatarPreview] = useState<boolean>(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState<boolean>(false);
   const [isRemovingAvatar, setIsRemovingAvatar] = useState<boolean>(false);
   const [profileImageError, setProfileImageError] = useState<string | null>(
@@ -93,7 +97,12 @@ export default function AkunTabScreen() {
         base64: true,
       });
 
-      if (!result.canceled && result.assets && result.assets[0]?.base64 && user) {
+      if (
+        !result.canceled &&
+        result.assets &&
+        result.assets[0]?.base64 &&
+        user
+      ) {
         setIsUploadingAvatar(true);
         const uploadedUrl = await uploadUserAvatar(
           user.id,
@@ -129,6 +138,7 @@ export default function AkunTabScreen() {
     try {
       await removeUserAvatar(user.id);
       setAvatarUrl(null);
+      setShowAvatarPreview(false);
     } catch (err: unknown) {
       const msg =
         err instanceof Error
@@ -189,6 +199,8 @@ export default function AkunTabScreen() {
     },
   ];
 
+  const previewSize = Math.min(windowWidth - 40, windowHeight * 0.6, 420);
+
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
@@ -204,7 +216,16 @@ export default function AkunTabScreen() {
         <View style={styles.container}>
           <View style={styles.profileCard}>
             <View style={styles.profileTopRow}>
-              <View style={styles.avatarContainer}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.avatarContainer,
+                  avatarUrl !== null && pressed && styles.pressed,
+                ]}
+                onPress={() => setShowAvatarPreview(true)}
+                disabled={!avatarUrl}
+                accessibilityRole="button"
+                accessibilityLabel="Lihat foto profil"
+              >
                 {avatarUrl !== null ? (
                   <Image
                     source={{ uri: avatarUrl }}
@@ -214,7 +235,7 @@ export default function AkunTabScreen() {
                 ) : (
                   <Text style={styles.avatarInitial}>{memberInitial}</Text>
                 )}
-              </View>
+              </Pressable>
 
               <View style={styles.profileInfo}>
                 <View style={styles.memberBadge}>
@@ -361,6 +382,52 @@ export default function AkunTabScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <Modal
+        visible={showAvatarPreview}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowAvatarPreview(false)}
+      >
+        <View style={styles.previewOverlay}>
+          <Pressable
+            style={styles.previewBackdrop}
+            onPress={() => setShowAvatarPreview(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Tutup pratinjau foto profil"
+          />
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.previewCloseBtn,
+              { top: Math.max(insets.top + 12, 20) },
+              pressed && styles.pressed,
+            ]}
+            onPress={() => setShowAvatarPreview(false)}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="Tutup"
+          >
+            <Ionicons name="close" size={24} color="#FFFFFF" />
+          </Pressable>
+
+          <View style={styles.previewContent} pointerEvents="box-none">
+            {avatarUrl !== null && (
+              <Image
+                source={{ uri: avatarUrl }}
+                style={[
+                  styles.previewImage,
+                  { width: previewSize, height: previewSize },
+                ]}
+                resizeMode="contain"
+              />
+            )}
+            <Text style={styles.previewMemberName} numberOfLines={2}>
+              {memberName}
+            </Text>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -614,5 +681,46 @@ const styles = StyleSheet.create({
   pressedScale: {
     opacity: 0.85,
     transform: [{ scale: 0.98 }],
+  },
+  previewOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  previewBackdrop: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "#000000",
+    opacity: 0.94,
+  },
+  previewCloseBtn: {
+    position: "absolute",
+    right: 16,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#1E293B",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 10,
+  },
+  previewContent: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    zIndex: 2,
+  },
+  previewImage: {
+    borderRadius: 16,
+  },
+  previewMemberName: {
+    marginTop: 18,
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#FFFFFF",
+    textAlign: "center",
   },
 });
