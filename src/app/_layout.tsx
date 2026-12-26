@@ -3,6 +3,7 @@ import { Href, Slot, useRouter, useSegments } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AppSplashScreen } from "../components/AppSplashScreen";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { registerForPushNotificationsAsync } from "../services/notificationService";
 
@@ -48,6 +49,7 @@ function RootLayoutNav() {
   const segments = useSegments();
   const router = useRouter();
 
+  const [showSplash, setShowSplash] = useState<boolean>(true);
   const [pendingNotificationRoute, setPendingNotificationRoute] = useState<
     string | null
   >(null);
@@ -204,15 +206,29 @@ function RootLayoutNav() {
     void syncPushTokenInBackground();
   }, [isLoading, user]);
 
-  if (isLoading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#0194F3" />
-      </View>
-    );
-  }
+  return (
+    <View style={styles.rootContainer}>
+      {isLoading ? (
+        <View
+          style={[
+            styles.loadingContainer,
+            showSplash && styles.loadingContainerDark,
+          ]}
+        >
+          {!showSplash && <ActivityIndicator size="large" color="#0194F3" />}
+        </View>
+      ) : (
+        <Slot />
+      )}
 
-  return <Slot />;
+      {showSplash && (
+        <AppSplashScreen
+          isAppReady={!isLoading}
+          onFinish={() => setShowSplash(false)}
+        />
+      )}
+    </View>
+  );
 }
 
 export default function RootLayout() {
@@ -226,10 +242,17 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
+  rootContainer: {
+    flex: 1,
+    backgroundColor: "#071120",
+  },
   loadingContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#F4F6F9",
+  },
+  loadingContainerDark: {
+    backgroundColor: "#071120",
   },
 });

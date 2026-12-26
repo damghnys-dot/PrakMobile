@@ -25,10 +25,7 @@ export default function AppLayout() {
           name="tentang"
           options={{ title: "Tentang TRIO PlayStation" }}
         />
-        <Stack.Screen
-          name="admin"
-          options={{ title: "Dashboard Admin" }}
-        />
+        <Stack.Screen name="admin" options={{ title: "Dashboard Admin" }} />
         <Stack.Screen
           name="notifikasi"
           options={{
@@ -38,6 +35,7 @@ export default function AppLayout() {
             headerTitleStyle: { fontWeight: "700" },
           }}
         />
+        <Stack.Screen name="push-demo" options={{ title: "push demo" }} />
       </Stack>
     </RentalProvider>
   );

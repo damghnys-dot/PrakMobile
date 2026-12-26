@@ -12,14 +12,6 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, {
-  Circle,
-  Defs,
-  LinearGradient,
-  Path,
-  Rect,
-  Stop,
-} from "react-native-svg";
 import { useAuth } from "../../../context/AuthContext";
 import { useRental } from "../../../context/RentalContext";
 import {
@@ -27,6 +19,8 @@ import {
   ConsoleFilter,
 } from "../../../features/rental/BerandaRental";
 import { PaketRental } from "../../../types/rental";
+
+const HEADER_LOGO = require("../../../../assets/images/logo-header-controllers.png");
 
 type QuickMenuItem =
   | {
@@ -188,49 +182,13 @@ export default function BerandaTabScreen() {
           <View style={styles.headerContainer}>
             <View style={styles.topRow}>
               <View style={styles.brandGroup}>
-                <View style={styles.brandLogoGlow}>
-                  <Svg width={30} height={30} viewBox="0 0 32 32" fill="none">
-                    <Defs>
-                      <LinearGradient
-                        id="controllerPurpleGlow"
-                        x1="0%"
-                        y1="0%"
-                        x2="0%"
-                        y2="100%"
-                      >
-                        <Stop offset="0%" stopColor="#F5D0FE" />
-                        <Stop offset="50%" stopColor="#D946EF" />
-                        <Stop offset="100%" stopColor="#9333EA" />
-                      </LinearGradient>
-                    </Defs>
-                    <Path
-                      d="M9.5 8H22.5C25.4 8 27.6 10.1 28.1 13L29.4 20.4C29.9 23.1 27.9 25.4 25.3 25.4C23.9 25.4 22.6 24.7 21.8 23.5L19.8 20.5H12.2L10.2 23.5C9.4 24.7 8.1 25.4 6.7 25.4C4.1 25.4 2.1 23.1 2.6 20.4L3.9 13C4.4 10.1 6.6 8 9.5 8Z"
-                      fill="url(#controllerPurpleGlow)"
-                      stroke="#FDF4FF"
-                      strokeWidth={0.8}
-                    />
-                    <Rect
-                      x={7.6}
-                      y={13.5}
-                      width={4.8}
-                      height={2}
-                      rx={0.8}
-                      fill="#FFFFFF"
-                    />
-                    <Rect
-                      x={9}
-                      y={12.1}
-                      width={2}
-                      height={4.8}
-                      rx={0.8}
-                      fill="#FFFFFF"
-                    />
-                    <Circle cx={22} cy={12.5} r={1.15} fill="#FFFFFF" />
-                    <Circle cx={22} cy={16.5} r={1.15} fill="#FFFFFF" />
-                    <Circle cx={20} cy={14.5} r={1.15} fill="#FDF4FF" />
-                    <Circle cx={24} cy={14.5} r={1.15} fill="#FDF4FF" />
-                  </Svg>
-                </View>
+                <Image
+                  source={HEADER_LOGO}
+                  style={styles.brandLogoImage}
+                  resizeMode="contain"
+                  fadeDuration={0}
+                  accessibilityLabel="Logo TRIO PlayStation"
+                />
                 <Text style={styles.brandText}>TRIO PlayStation</Text>
               </View>
 
@@ -472,11 +430,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  brandLogoGlow: {
-    width: 30,
-    height: 30,
-    alignItems: "center",
-    justifyContent: "center",
+  brandLogoImage: {
+    width: 46,
+    height: 36,
   },
   brandText: {
     color: "#FFFFFF",

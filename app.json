@@ -1,23 +1,26 @@
 {
   "expo": {
-    "name": "RentalPS",
+    "name": "TRIO PlayStation",
     "slug": "RentalPS",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/logo.png",
+    "icon": "./assets/images/app-icon.png",
+    "splash": {
+      "backgroundColor": "#071120"
+    },
     "scheme": "rentalps",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "bundleIdentifier": "com.trioplaystation.app",
+      "supportsTablet": false,
+      "icon": "./assets/images/app-icon.png"
     },
     "android": {
       "package": "com.trioplaystation.app",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#0194F3"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -44,7 +47,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#071120",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
